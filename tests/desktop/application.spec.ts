@@ -26,6 +26,8 @@ async function start() {
   const args = [
     '--user-data-dir=' + profile,
     '--sba-background-test',
+    // Keep integration tests away from the macOS login keychain and its permission prompts.
+    ...(process.platform === 'darwin' ? ['--use-mock-keychain'] : []),
     '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows',
@@ -468,7 +470,7 @@ test('assistant settings, streamed replies, code copy, stop, retry, errors and e
     await expect(btn('打开 AI 助手')).toBeVisible()
     await expect(page.locator('#service-key')).toHaveValue('')
     const state = await page.evaluate(() => window.superBio.chat.read())
-    if (process.platform === 'win32') expect(state.profiles[0].keyState).toBe('encrypted')
+    if (['win32', 'darwin'].includes(process.platform)) expect(state.profiles[0].keyState).toBe('encrypted')
     expect(JSON.stringify(state).includes(secret)).toBe(false)
     await btn('打开 AI 助手').click()
     await nav('序列表征')
@@ -534,7 +536,8 @@ test('assistant settings, streamed replies, code copy, stop, retry, errors and e
     await input.fill('重启后继续')
     await input.press('Enter')
     await expect(page.locator('article.message.assistant[data-state=done]')).toHaveCount(3)
-    if (process.platform === 'win32') expect(endpoint.calls.at(-1)?.authenticated).toBe(true)
+    if (['win32', 'darwin'].includes(process.platform))
+      expect(endpoint.calls.at(-1)?.authenticated).toBe(true)
     expect(endpoint.calls.at(-1)?.body.messages).toHaveLength(5)
     expect((await page.evaluate(() => window.superBio.chat.remember(false))).ok).toBe(true)
     expect(
