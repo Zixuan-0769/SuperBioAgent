@@ -1,71 +1,84 @@
 # SuperBioAgent
 
-一款用于讲解 [Scientist-vLLM](https://github.com/vLLM-HUST/scientist-lightweight-vllm) 推理任务的 Windows 桌面应用。从工作台发起任务，等待进度，切到其他页面继续工作，再从记录里打开可交互的结果。样例、字形、图表和运行环境都随安装包提供。
+Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-HUST/scientist-lightweight-vllm) 常见任务提供九个独立页面。你可以打开模型文件，查看执行流程，切换页面继续工作，再从记录里打开结果。右侧 AI 助手可以连接你指定的对话服务。
 
-**[下载 Windows x64 安装包](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.0/SuperBioAgent-0.1.0-win-x64-setup.exe)** · [发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.0) · [三分钟演示指南](docs/SuperBioAgent-Quickstart.zh-CN.md) · [上游任务分析](docs/UPSTREAM.zh-CN.md)
+**[下载 v0.1.1 · Windows x64](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe)**　[发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1)　[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)　[版本记录](CHANGELOG.md)
 
-![浅色工作台，精选结构示例和九个任务入口](docs/screenshots/workbench.png)
+![工作台和九项分析工具](docs/screenshots/workbench.png)
 
-## 第一次运行
+## 开始使用
 
-1. 从 Releases 下载安装包并核对 SHA-256，双击安装到当前 Windows 用户的目录。v0.1.0 未签名，Windows 可能显示“未知发布者”。下载私有发布物时需要仓库权限。
-2. 打开 SuperBioAgent，在「工作台」点击「运行示例」。约 8 秒后可拖动三维参考结构、滚轮缩放，切换带状、骨架和球体视图。演示时可按 F11 全屏。
-3. 在「偏好设置」选择晴空、深空、薄荷、鸢尾或跟随系统。用 Ctrl + K 找到模型或任务，在任务页用 Ctrl + Enter 提交。可以同时运行两条任务，其余按提交顺序排队。运行与排队合计最多 12 条。
-4. 打开「任务记录」，查看进度、取消、重试或复看结果。用「导出」保存完整 JSON 或结果表 CSV。若要展示异常恢复，可在偏好设置打开「模拟一次失败」。
+1. 下载安装包，按[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)核对 SHA-256。退出已运行的旧版后双击安装。此版本未进行代码签名，Windows 可能显示“未知发布者”。
+2. 在「工作台」点击「快速开始」查看三维参考结构，或进入「序列表征」。首次进入时已选中随软件安装的 RNA-FM 描述文件。保留默认参数，点击「开始分析」。
+3. 在「执行流程」观察当前节点。任务结束后可查看「分析结果」、放大图表，或导出 JSON 和 CSV。最近的工作可在「任务记录」中找到。
+4. 在「偏好设置」选择晴空、深空、薄荷、鸢尾或跟随系统。按 Ctrl + K 搜索，Ctrl + Enter 提交，Ctrl + J 开关 AI 助手，F11 切换全屏。
 
-> 本版为离线交互原型，无需部署后端或下载权重。模拟时长可选约 3、8、16 秒。结果和计时只用于演示，不可用于科研结论、性能评定或临床决策。折叠页展示已有的 PDB 参考坐标。生成页回放抽象符号。对接页只展示虚构几何姿态。
+> 九项分析均可断网使用，当前由本机生成演示结果，尚未接入 Scientist-vLLM 推理后端。安装包包含模型描述文件、字体、图表和参考数据，不包含模型权重。结果与计时仅供展示，不能用于科研结论、临床决策或性能评定。AI 助手独立连接用户配置的真实服务，需另行配置。
 
-## 任务从哪里来
-
-[上游快照 27a669a](https://github.com/vLLM-HUST/scientist-lightweight-vllm/tree/27a669a3ebf006025257008c85ea8a856e5c1d51) 研究如何让不同科学模型共用推理运行时，同时保持与各自参考实现一致的结果。当时处于重构期，实验包的原生注册入口仅覆盖普通文本编码验证。可从「演示指南 → 打开文本示例」体验这一形态。
-
-「模型图鉴」收录上游历史目录的 68 个模型条目、157 项任务登记，另行标明 19 个代表模型的 74 项能力审计。登记次数用于判断哪些交互更常见。历史验收范围、当前服务能力和桌面端的演示范围分别记录，详见[分析与证据链接](docs/UPSTREAM.zh-CN.md)。
-
-| 独立页面 | 可以演示的交互 |
+| 执行中的流程图 | 分析结果与右侧 AI 助手 |
 | --- | --- |
-| 序列表征 | 导入单条 FASTA，切换整体与逐位置向量，或使用普通文本示例 |
-| 序列生成 | 选择符号前缀和长度，观察逐步回放 |
-| 序列评分 | 对照两条输入的逐位置曲线和均值 |
-| 掩码预测 | 点选位置，更改候选数，比较示例分布 |
-| 接触图预测 | 调整阈值，用鼠标或方向键读取矩阵 |
-| 蛋白质折叠 | 旋转和缩放 1UBQ 或 1EMA 的三维参考结构 |
-| 单细胞表征 | 调整样本数，按群体筛选二维散点 |
-| 分子对接 | 在虚构场景中切换三维姿态 |
-| 性能对比 | 对照批量与延迟，回放乱序返回和共享调用取消 |
+| ![RNA-FM 序列表征的当前阶段和进度](docs/screenshots/workflow.png) | ![分析结果和使用本机测试服务的对话](docs/screenshots/chat.png) |
+
+## 工具与任务来源
+
+上游研究如何让不同科学模型共享推理运行时，同时维持各自的计算语义。选取任务时参考了[上游快照 27a669a](https://github.com/vLLM-HUST/scientist-lightweight-vllm/tree/27a669a3ebf006025257008c85ea8a856e5c1d51)的历史目录、能力审计和当时的实验包。历史目录含 68 个模型条目、157 项任务登记，另有 19 个代表模型的 74 项能力审计。各项口径与证据见[上游任务分析](docs/UPSTREAM.zh-CN.md)。
+
+| 分析工具 | 首次使用的配置 | 页面交互 |
+| --- | --- | --- |
+| 序列表征 | RNA-FM | 输入单条序列或导入 FASTA，切换整体与逐位置向量。普通文本入口在「使用指南 → 打开文本示例」 |
+| 序列生成 | ProGen2 | 选择抽象符号前缀和长度，观察逐步回放 |
+| 序列评分 | ProGen2 | 用曲线对照两组示例的逐位置分数与均值 |
+| 掩码预测 | ESM-2 | 点选位置和候选数，查看分布 |
+| 接触图预测 | ESM-2 | 调整阈值，用鼠标或方向键读取矩阵 |
+| 蛋白质折叠 | ESMFold | 旋转和缩放 1UBQ 或 1EMA 的公开参考结构 |
+| 单细胞表征 | scGPT | 调整样本数，按群体筛选合成散点 |
+| 分子对接 | DynamicBind | 在虚构几何场景中切换三维姿态 |
+| 性能对比 | ESM-2 | 对照批量与延迟。独立的并发回放展示乱序返回和部分取消 |
+
+<details>
+<summary>查看三维结构、单细胞投影与并发时间轴</summary>
 
 | 三维结构 | 单细胞投影 |
 | --- | --- |
-| ![绿色荧光蛋白的三维参考结构](docs/screenshots/fold.png) | ![分组筛选模拟细胞](docs/screenshots/cells.png) |
+| ![绿色荧光蛋白的三维参考结构](docs/screenshots/fold.png) | ![深空主题下的单细胞分组](docs/screenshots/cells.png) |
 
-<details>
-<summary>查看并发回放的请求时间轴</summary>
-
-![请求、调用和完成顺序](docs/screenshots/replay.png)
+![并发回放中的请求与调用关系](docs/screenshots/replay.png)
 
 </details>
 
-## 数据保存在何处
+## 模型库
 
-- 正式安装版通过 `sba://desktop` 加载内置资源，不监听 HTTP 端口。应用不要求网络、账号、服务令牌、Python 或独立 GPU。首次构建源码时需要联网下载开发工具。
-- 偏好和最近 40 条任务默认以明文保存在 `%APPDATA%\SuperBioAgent\workspace-v1.json`。只使用演示数据。关闭「本地历史记录」并确认会清除磁盘任务记录。手动导出的文件单独保留，卸载也保留用户配置。
-- 退出时未完成的任务在下次启动时标为「已中断」。v1 存储只保存任务与输入，已完成的模拟结果按原配置在本机重建。JSON 包含输入和结果，CSV 提供展示数据。两者都带有 `offline-simulation` 标记。
+- 「本地文件」管理 16 份[随软件安装的配置](resources/models)与自行导入的文件。「历史目录」用于检索上游资料。两者的范围不同。
+- 点击「打开文件」或拖放单个 `.sba-model.json` 到模型卡片。可基于[示例描述文件](tests/fixtures/rna-lab.sba-model.json)修改名称、版本与默认读出方式。采用 UTF-8 编码，最大 64 KB。[描述文件规范](src/shared/models/manifest.ts)会校验模型类型、输入类型、支持的页面和参数。
+- 对 `.safetensors`、`.onnx`、`.pt`、`.pth`、`.bin` 仅登记本地文件位置、大小、修改时间及用户确认的兼容配置。程序不会读取权重内容、执行代码或上传这些文件。移动或替换文件后请重新导入。移除登记不会删除源文件。
 
-## 前端和服务的边界
+<details>
+<summary>查看文件导入与模型库</summary>
 
-| 模块 | 职责 |
+| 打开模型文件 | 模型库 |
 | --- | --- |
-| [渲染层](src/renderer/src) | React 19、TypeScript、局部状态与 CSS 主题。按任务选择表单和图表，所有服务操作通过 TaskService |
-| [跨进程契约](src/shared/contracts.ts) | 请求、结果、状态、配置和 TaskService 接口。Zod 在主进程重新校验输入 |
-| [预加载桥](src/preload/index.ts) | 在隔离上下文中只暴露指定操作和状态订阅 |
-| [桌面主进程](src/main/index.ts) | Electron 45 原生窗口、内容安全策略、受限 IPC、保存对话框与本地存储 |
-| [队列](src/main/queue.ts) · [模拟数据](src/main/simulator.ts) | 可取消计时、排队、状态变更和可替换的 Provider。生成离线展示数据 |
-| [图表和三维视图](src/renderer/src/charts) | 使用 Canvas、SVG 和 Three.js 数学工具绘制，支持软件渲染 |
+| ![序列表征的模型文件与参数](docs/screenshots/embedding.png) | ![本地文件、模型类型和适用工具](docs/screenshots/models.png) |
 
-后端稳定后，先按实际服务公开的能力接入普通文本表征。保留 TaskService 边界，给真实任务单独定义结果存储与来源标识，将超时、身份校验、错误映射和取消放在主进程。真实请求不得走模拟结果重建逻辑。具体建议见[接入顺序](docs/UPSTREAM.zh-CN.md#后端重构后的接入顺序)。
+</details>
 
-## 从源码开发
+## 对话与数据
 
-在 Windows x64 上使用 Node.js 24 与 pnpm 11.25.0。依赖由 `pnpm-lock.yaml` 固定。源码已经包含所需的图鉴与参考结构数据，无需克隆上游仓库。
+在「偏好设置 → AI 服务」输入服务名称、模型名称、Base URL 和可选的 API Key。支持兼容 Chat Completions 的 HTTPS 接口及本机 HTTP。填入服务的 API 根路径或完整的 `/chat/completions` 地址。支持多组服务、连接测试、流式输出、Markdown、复制、停止、重新生成与历史会话。上图对话来自本机测试接口。
+
+应用不启动网站或 HTTP 监听器。分析工作台通过 `sba://desktop` 加载内置资源。仅在用户主动测试连接或提交对话时向所选模型服务发送请求。不会自动附带分析输入、任务输出或模型文件。点击关于页链接会打开系统浏览器。
+
+| 位于 `%APPDATA%\SuperBioAgent` 的文件 | 内容与保留方式 |
+| --- | --- |
+| `workspace-v1.json` | 偏好与最近 40 条任务，兼容 v0.1.0。退出时未完成的任务标为已中断。完成的本机结果可按原配置重建 |
+| `models-v1.json` | 导入文件的本地路径、配置、文件标识及各工具的选择 |
+| `ai-services-v1.json` | 服务地址和参数。密钥使用 Electron safeStorage 对接 Windows 加密保护，系统保护不可用时密钥仅保留在当前会话内 |
+| `conversations-v1.json` | 最近 30 个会话，每个最多 60 轮。可在 AI 服务设置中单独关掉记录或清除对话 |
+
+除受保护的密钥外，以上记录均为本机明文。请勿使用敏感数据。关闭历史保存会清空对应磁盘记录。手动导出的文件另行保管，JSON 包含分析输入。分析导出保留 `offline-simulation` 来源标记。卸载会保留用户配置。
+
+## 开发与后端接入
+
+使用 Windows x64、Node.js 24 和 pnpm 11.25.0。依赖由锁文件固定。首次构建需下载开发工具，无需克隆上游仓库、安装 Python 或准备 GPU。
 
 ```powershell
 git clone https://github.com/intellistream/SuperBioAgent.git
@@ -74,24 +87,34 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-结束开发进程后，按需执行下列命令。
+| 模块 | 职责 |
+| --- | --- |
+| [src/main](src/main) | 窗口与资源协议、IPC、任务队列、模型库、AI 服务和本地存储 |
+| [src/main/providers](src/main/providers) | 分离分析执行接口、演示数据生成与对话网络请求 |
+| [src/preload](src/preload) | 在隔离环境中暴露经过限定的桌面 API |
+| [src/shared](src/shared) | 进程间契约、Zod 校验、模型描述与任务流程定义 |
+| [src/renderer/src](src/renderer/src) | React 19 与 TypeScript 页面。features 组织工作台、历史、模型、对话和设置，tasks 按工具组织表单与结果，shared 复用图表、组件和主题 |
+| [tests](tests) | 单元测试、Electron 桌面回归及独立样本。对话测试仅使用本机临时接口 |
+
+接入真实分析服务时，从 [Provider 接口](src/main/providers/analysis.ts) 和 [任务协议](src/shared/contracts/tasks.ts) 对齐输入、任务状态、取消语义和输出格式。真实结果要独立持久化并标明来源。详见[建议接入顺序](docs/UPSTREAM.zh-CN.md#后端重构后的接入顺序)。
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm check` | 类型检查、Vitest 单元测试与格式检查 |
-| `pnpm build` | 使用 electron-vite 和 Vite 8 构建主进程、预加载桥和渲染层 |
-| `pnpm test:e2e` | 构建后运行 Playwright 桌面测试。每个用例使用独立的用户目录 |
-| `pnpm start` | 预览已构建的桌面应用 |
-| `pnpm dist:win` | 构建并通过 electron-builder 生成 NSIS x64 安装包，输出到 `release/`，不自动发布 |
-| `pnpm assets` | 更新图标与第三方许可文件，改动资源或依赖时使用 |
+| `pnpm check` | 校验已批准目录、TypeScript、Vitest 和格式 |
+| `pnpm build` | 构建 Electron 主进程、预加载桥和界面 |
+| `pnpm test:e2e` | 用 Playwright 运行桌面测试，需先构建。可将 `$env:SBA_TEST_EXE` 设为已安装的程序路径 |
+| `pnpm start` | 预览构建后的桌面应用 |
+| `pnpm dist:win` | 构建 Windows x64 NSIS 安装包，输出至 `release/`，不会自动发布 |
+| `pnpm assets` | 重新生成图标和第三方许可文件 |
 
-也可以用已安装的可执行文件跑桌面测试。在 PowerShell 中把 `$env:SBA_TEST_EXE` 设为安装目录内 `SuperBioAgent.exe` 的完整路径，再运行 `pnpm test:e2e`。清除此环境变量后测试恢复使用本地构建。
+目录变动须先按 [Agent.md](Agent.md) 汇报并取得人类明确批准。当前在 v0.1 系列内按修订号逐次递增，进入 v0.2.0 前须另行获得批准。
 
-需刷新静态数据时，`node scripts/catalog.mjs <上游的docs/benchmark目录>` 提取历史分类和能力统计。`node scripts/structures.mjs <PDB目录>` 从本地 `1ubq.pdb`、`1ema.pdb` 提取 A 链参考点。更新后需同步检查任务映射、来源版本和测试。
+## 团队与致谢
 
-## 资料
+在应用的[关于页](docs/screenshots/about.png)可以访问团队和成员的 GitHub 主页。
 
-- [上游任务分类、当前能力和历史验收范围](docs/UPSTREAM.zh-CN.md)
-- [安装校验、演示顺序与快捷键](docs/SuperBioAgent-Quickstart.zh-CN.md)
-- [参考结构、图标与插图来源](docs/ASSETS.zh-CN.md)
-- [随应用分发的第三方许可](docs/THIRD-PARTY-NOTICES.txt)
+制作团队为 [IntelliStream](https://github.com/intellistream)，指导老师为[张书豪](https://github.com/ShuhaoZhangTony)。
+
+项目参与人员包括 [Remygred](https://github.com/Remygred)、[Justin-75](https://github.com/Justin-75)、[Zixuan-0769](https://github.com/Zixuan-0769)、[XinYanLi-0725](https://github.com/XinYanLi-0725)、[healer-positive](https://github.com/healer-positive)、[KimmoZAG](https://github.com/KimmoZAG)。
+
+[参考结构与图像来源](docs/ASSETS.zh-CN.md) · [第三方许可](docs/THIRD-PARTY-NOTICES.txt)
