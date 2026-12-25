@@ -39,6 +39,8 @@
 根目录保留工程配置、README、CHANGELOG 和两份 Agent 入口文件。以下路径以仓库根目录为基准。
 
 ```directories
+.github
+.github/workflows
 build
 docs
 docs/screenshots
