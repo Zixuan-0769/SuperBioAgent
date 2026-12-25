@@ -1,0 +1,6 @@
+src/renderer/src/data/*.json
+release
+out
+node_modules
+pnpm-lock.yaml
+test-results

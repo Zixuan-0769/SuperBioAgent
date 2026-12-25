@@ -1,0 +1,18 @@
+nodeLinker: hoisted
+allowBuilds:
+  electron: true
+  esbuild: true
+  sharp: true
+  '@swc/core': true
+  electron-winstaller: false
+# Keep fixes local to the build tools that currently pin older ranges.
+overrides:
+  "app-builder-lib>tar": 8.2.1
+  "node-gyp>tar": 8.2.1
+  "app-builder-lib>minimatch": 11.0.23
+  "@electron/universal>minimatch": 11.0.23
+  "app-builder-lib>semver": 7.8.6
+minimumReleaseAgeExclude:
+  - '@isaacs/nonrecursive-glob-match@1.1.11'
+  - minimatch@11.0.23
+  - tar@8.2.1

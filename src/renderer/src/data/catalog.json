@@ -1,0 +1,1104 @@
+{
+  "models": [
+    {
+      "id": "protbert",
+      "name": "ProtBERT",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "splicebert",
+      "name": "SpliceBERT",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "dnabert6",
+      "name": "DNABERT-6",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "rnabert",
+      "name": "RNABERT",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "saprot",
+      "name": "SaProt",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "esm2",
+      "name": "ESM-2",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "contact",
+        "variants"
+      ]
+    },
+    {
+      "id": "esm1b",
+      "name": "ESM-1b",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "contact"
+      ]
+    },
+    {
+      "id": "esm1v",
+      "name": "ESM-1v",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "variants",
+        "ensemble"
+      ]
+    },
+    {
+      "id": "nt-v2",
+      "name": "NT v2",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm"
+      ]
+    },
+    {
+      "id": "dnabert2",
+      "name": "DNABERT-2",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm"
+      ]
+    },
+    {
+      "id": "rna-fm",
+      "name": "RNA-FM",
+      "group": "序列编码",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "contact"
+      ]
+    },
+    {
+      "id": "prott5",
+      "name": "ProtT5 encoder",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "prostt5-encoder",
+      "name": "ProstT5 encoder",
+      "group": "序列编码",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "progen2",
+      "name": "ProGen2",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "official_sampling",
+        "score"
+      ]
+    },
+    {
+      "id": "progen",
+      "name": "初代 ProGen",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "official_sampling",
+        "score"
+      ]
+    },
+    {
+      "id": "protgpt2",
+      "name": "ProtGPT2",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "zymctrl",
+      "name": "ZymCTRL",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "iglm",
+      "name": "IgLM",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "generrna",
+      "name": "GenerRNA",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "rita",
+      "name": "RITA",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "rfamllama",
+      "name": "RFamLlama",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "genomeocean",
+      "name": "GenomeOcean",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "official_sampling",
+        "score",
+        "embedding"
+      ]
+    },
+    {
+      "id": "garnet",
+      "name": "GARNET",
+      "group": "生成与评分",
+      "tasks": [
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "prostt5-translation",
+      "name": "ProstT5 translation",
+      "group": "序列转换",
+      "tasks": [
+        "translate"
+      ]
+    },
+    {
+      "id": "protdat",
+      "name": "ProtDAT",
+      "group": "序列转换",
+      "tasks": [
+        "forward",
+        "generate"
+      ]
+    },
+    {
+      "id": "dplm",
+      "name": "DPLM",
+      "group": "序列转换",
+      "tasks": [
+        "mlm",
+        "generate"
+      ]
+    },
+    {
+      "id": "dplm2",
+      "name": "DPLM-2",
+      "group": "序列转换",
+      "tasks": [
+        "forward",
+        "joint_generate",
+        "structure_encode",
+        "structure_decode",
+        "fold",
+        "inverse_fold"
+      ]
+    },
+    {
+      "id": "geneformer",
+      "name": "Geneformer",
+      "group": "单细胞",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "uce",
+      "name": "UCE",
+      "group": "单细胞",
+      "tasks": [
+        "embedding"
+      ]
+    },
+    {
+      "id": "scgpt",
+      "name": "scGPT",
+      "group": "单细胞",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "mvc"
+      ]
+    },
+    {
+      "id": "scfoundation",
+      "name": "scFoundation",
+      "group": "单细胞",
+      "tasks": [
+        "cell_embedding",
+        "gene_embedding",
+        "predict"
+      ]
+    },
+    {
+      "id": "esm-msa",
+      "name": "ESM-MSA-1b",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "attention",
+        "contact"
+      ]
+    },
+    {
+      "id": "rna-msm",
+      "name": "RNA-MSM",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "mlm",
+        "contact",
+        "secondary_structure",
+        "rsa"
+      ]
+    },
+    {
+      "id": "mint",
+      "name": "MINT",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "ppi"
+      ]
+    },
+    {
+      "id": "segmentnt",
+      "name": "SegmentNT",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "segment"
+      ]
+    },
+    {
+      "id": "protrek",
+      "name": "ProTrek",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "rank",
+        "structure_embedding"
+      ]
+    },
+    {
+      "id": "metl",
+      "name": "METL",
+      "group": "多路输入",
+      "tasks": [
+        "embedding",
+        "energy",
+        "function",
+        "variants"
+      ]
+    },
+    {
+      "id": "ptm-mamba",
+      "name": "PTM-Mamba",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "ptm_logits"
+      ]
+    },
+    {
+      "id": "orthrus",
+      "name": "Orthrus",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "mlm"
+      ]
+    },
+    {
+      "id": "caduceus",
+      "name": "Caduceus",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "mlm"
+      ]
+    },
+    {
+      "id": "hyenadna",
+      "name": "HyenaDNA",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "evo1",
+      "name": "Evo-1",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "evo1-5",
+      "name": "Evo 1.5",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "evo2",
+      "name": "Evo2",
+      "group": "长序列",
+      "tasks": [
+        "embedding",
+        "generate",
+        "score"
+      ]
+    },
+    {
+      "id": "proteinmpnn",
+      "name": "ProteinMPNN",
+      "group": "结构条件",
+      "tasks": [
+        "forward",
+        "design",
+        "score",
+        "conditional_probabilities",
+        "unconditional_probabilities"
+      ]
+    },
+    {
+      "id": "ligandmpnn",
+      "name": "LigandMPNN",
+      "group": "结构条件",
+      "tasks": [
+        "forward",
+        "design",
+        "score",
+        "pack"
+      ]
+    },
+    {
+      "id": "esm-if1",
+      "name": "ESM-IF1",
+      "group": "结构条件",
+      "tasks": [
+        "embedding",
+        "score",
+        "sample"
+      ]
+    },
+    {
+      "id": "antifold",
+      "name": "AntiFold",
+      "group": "结构条件",
+      "tasks": [
+        "antibody_design",
+        "antibody_score"
+      ]
+    },
+    {
+      "id": "genie",
+      "name": "Genie",
+      "group": "几何生成",
+      "tasks": [
+        "denoise",
+        "sample"
+      ]
+    },
+    {
+      "id": "difflinker",
+      "name": "DiffLinker",
+      "group": "几何生成",
+      "tasks": [
+        "size",
+        "denoise",
+        "score",
+        "sample"
+      ]
+    },
+    {
+      "id": "diffsbdd",
+      "name": "DiffSBDD",
+      "group": "几何生成",
+      "tasks": [
+        "denoise",
+        "score",
+        "sample",
+        "inpaint"
+      ]
+    },
+    {
+      "id": "rfdiffusion2",
+      "name": "RFdiffusion2",
+      "group": "几何生成",
+      "tasks": [
+        "denoise",
+        "sample"
+      ]
+    },
+    {
+      "id": "bioemu",
+      "name": "BioEmu",
+      "group": "几何生成",
+      "tasks": [
+        "score",
+        "sample"
+      ]
+    },
+    {
+      "id": "chroma",
+      "name": "Chroma",
+      "group": "几何生成",
+      "tasks": [
+        "denoise",
+        "sample",
+        "design",
+        "pack"
+      ]
+    },
+    {
+      "id": "surfdock",
+      "name": "SurfDock",
+      "group": "分子对接",
+      "tasks": [
+        "dock",
+        "score",
+        "screen"
+      ]
+    },
+    {
+      "id": "dynamicbind",
+      "name": "DynamicBind",
+      "group": "分子对接",
+      "tasks": [
+        "dock",
+        "score",
+        "screen"
+      ]
+    },
+    {
+      "id": "esmfold",
+      "name": "ESMFold",
+      "group": "结构预测",
+      "tasks": [
+        "fold"
+      ]
+    },
+    {
+      "id": "alphafold2",
+      "name": "AlphaFold2",
+      "group": "结构预测",
+      "tasks": [
+        "fold"
+      ]
+    },
+    {
+      "id": "helixfold-single",
+      "name": "HelixFold-Single",
+      "group": "结构预测",
+      "tasks": [
+        "fold"
+      ]
+    },
+    {
+      "id": "u-mol",
+      "name": "u-Mol",
+      "group": "结构预测",
+      "tasks": [
+        "fold"
+      ]
+    },
+    {
+      "id": "alphafold3",
+      "name": "AlphaFold3",
+      "group": "结构预测",
+      "tasks": [
+        "predict"
+      ]
+    },
+    {
+      "id": "boltz-2",
+      "name": "Boltz-2",
+      "group": "结构预测",
+      "tasks": [
+        "predict",
+        "affinity"
+      ]
+    },
+    {
+      "id": "rosettafold-all-atom",
+      "name": "RoseTTAFold All-Atom",
+      "group": "结构预测",
+      "tasks": [
+        "predict"
+      ]
+    },
+    {
+      "id": "rosettafold-na",
+      "name": "RoseTTAFoldNA",
+      "group": "结构预测",
+      "tasks": [
+        "predict"
+      ]
+    },
+    {
+      "id": "rfantibody",
+      "name": "RFantibody",
+      "group": "结构预测",
+      "tasks": [
+        "backbone_design",
+        "sequence_design",
+        "structure_prediction",
+        "pipeline"
+      ]
+    },
+    {
+      "id": "amplify",
+      "name": "AMPLIFY",
+      "group": "登记线索",
+      "tasks": []
+    },
+    {
+      "id": "rinalmo",
+      "name": "RiNALMo",
+      "group": "登记线索",
+      "tasks": []
+    },
+    {
+      "id": "prollama",
+      "name": "ProLLaMA",
+      "group": "登记线索",
+      "tasks": []
+    }
+  ],
+  "audit": [
+    {
+      "id": "esm2",
+      "name": "ESM-2",
+      "related": [
+        "esm2"
+      ],
+      "tasks": [
+        {
+          "id": "esm2.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm2.mlm",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm2.contact",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm2.variants",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "progen2",
+      "name": "ProGen2",
+      "related": [
+        "progen2"
+      ],
+      "tasks": [
+        {
+          "id": "progen2.generate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "progen2.official_sampling",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "progen2.score",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "progen2.embedding",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "rna-fm",
+      "name": "RNA-FM",
+      "related": [
+        "rna-fm"
+      ],
+      "tasks": [
+        {
+          "id": "rna-fm.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "rna-fm.mlm",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "rna-fm.contact",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "genomeocean",
+      "name": "GenomeOcean",
+      "related": [
+        "genomeocean"
+      ],
+      "tasks": [
+        {
+          "id": "genomeocean.generate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genomeocean.official_sampling",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genomeocean.score",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genomeocean.embedding",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "nt-v2",
+      "name": "NT v2",
+      "related": [
+        "nt-v2"
+      ],
+      "tasks": [
+        {
+          "id": "nt-v2.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "nt-v2.mlm",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "prott5",
+      "name": "ProtT5 encoder",
+      "related": [
+        "prott5"
+      ],
+      "tasks": [
+        {
+          "id": "prott5.embedding",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "prostt5-translation",
+      "name": "ProstT5 translation",
+      "related": [
+        "prostt5-translation",
+        "prostt5-encoder"
+      ],
+      "tasks": [
+        {
+          "id": "prostt5-translation.translate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "prostt5-encoder.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "prostt5-translation.conditional_score",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "dplm",
+      "name": "DPLM",
+      "related": [
+        "dplm"
+      ],
+      "tasks": [
+        {
+          "id": "dplm.mlm",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "dplm.generate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "dplm.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "dplm.motif_generate",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "proteinmpnn",
+      "name": "ProteinMPNN",
+      "related": [
+        "proteinmpnn"
+      ],
+      "tasks": [
+        {
+          "id": "proteinmpnn.forward",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "proteinmpnn.design",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "proteinmpnn.score",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "proteinmpnn.conditional_probabilities",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "proteinmpnn.unconditional_probabilities",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "proteinmpnn.tied_design",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "scgpt",
+      "name": "scGPT",
+      "related": [
+        "scgpt"
+      ],
+      "tasks": [
+        {
+          "id": "scgpt.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "scgpt.mlm",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "scgpt.mvc",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "scgpt.token_embedding",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "esm-msa",
+      "name": "ESM-MSA-1b",
+      "related": [
+        "esm-msa"
+      ],
+      "tasks": [
+        {
+          "id": "esm-msa.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm-msa.mlm",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm-msa.attention",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "esm-msa.contact",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "genie",
+      "name": "Genie",
+      "related": [
+        "genie"
+      ],
+      "tasks": [
+        {
+          "id": "genie.denoise",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genie.sample",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genie.q",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genie.p",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "genie.transform",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "difflinker",
+      "name": "DiffLinker",
+      "related": [
+        "difflinker"
+      ],
+      "tasks": [
+        {
+          "id": "difflinker.size",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "difflinker.denoise",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "difflinker.score",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "difflinker.sample",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "difflinker.scientific_files",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "diffsbdd",
+      "name": "DiffSBDD",
+      "related": [
+        "diffsbdd"
+      ],
+      "tasks": [
+        {
+          "id": "diffsbdd.denoise",
+          "status": "not_benchmarked_in_audited_scope"
+        },
+        {
+          "id": "diffsbdd.score",
+          "status": "not_benchmarked_in_audited_scope"
+        },
+        {
+          "id": "diffsbdd.sample",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "diffsbdd.inpaint",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "diffsbdd.scientific_files",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "diffsbdd.node_counts",
+          "status": "not_benchmarked_in_audited_scope"
+        },
+        {
+          "id": "diffsbdd.diversify",
+          "status": "not_benchmarked_in_audited_scope"
+        },
+        {
+          "id": "diffsbdd.optimize_files",
+          "status": "not_benchmarked_in_audited_scope"
+        },
+        {
+          "id": "diffsbdd.sample_joint",
+          "status": "not_applicable_selected_publication"
+        }
+      ]
+    },
+    {
+      "id": "dynamicbind",
+      "name": "DynamicBind",
+      "related": [
+        "dynamicbind"
+      ],
+      "tasks": [
+        {
+          "id": "dynamicbind.dock",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "dynamicbind.score",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "dynamicbind.screen",
+          "status": "observed_within_workflow"
+        },
+        {
+          "id": "dynamicbind.scientific_files",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "dynamicbind.denoise",
+          "status": "not_benchmarked_in_audited_scope"
+        }
+      ]
+    },
+    {
+      "id": "esmfold",
+      "name": "ESMFold",
+      "related": [
+        "esmfold"
+      ],
+      "tasks": [
+        {
+          "id": "esmfold.fold",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "caduceus",
+      "name": "Caduceus",
+      "related": [
+        "caduceus"
+      ],
+      "tasks": [
+        {
+          "id": "caduceus.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "caduceus.mlm",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "hyenadna",
+      "name": "HyenaDNA",
+      "related": [
+        "hyenadna"
+      ],
+      "tasks": [
+        {
+          "id": "hyenadna.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "hyenadna.generate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "hyenadna.score",
+          "status": "native_contract_requires_audit"
+        },
+        {
+          "id": "hyenadna.logits",
+          "status": "accepted_declared_cases"
+        }
+      ]
+    },
+    {
+      "id": "evo1",
+      "name": "Evo-1",
+      "related": [
+        "evo1"
+      ],
+      "tasks": [
+        {
+          "id": "evo1.embedding",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "evo1.generate",
+          "status": "accepted_declared_cases"
+        },
+        {
+          "id": "evo1.score",
+          "status": "native_contract_requires_audit"
+        },
+        {
+          "id": "evo1.logits",
+          "status": "not_benchmarked_in_audited_scope"
+        }
+      ]
+    }
+  ]
+}
