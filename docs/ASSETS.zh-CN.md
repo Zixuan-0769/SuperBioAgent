@@ -40,3 +40,34 @@ Top row from left to right: (1) a small tilted stylized cobalt blue and cyan DNA
 Middle row left to right: (4) three orange and peach slightly offset glass cubes in a row with a fourth floating cube about to snap in place; (5) an angled coral pink and ruby glass flat mosaic grid with bright and dim tiles, 5 rows 5 columns, like a heatmap; (6) a gorgeous tightly folded blue, turquoise and purple protein ribbon with curls, loops and arrow sheet, organic and scientific.
 Bottom row left to right: (7) two translucent mint green and cyan round biological cells of different sizes, organic with darker nuclei inside; (8) small indigo, lilac and blue molecular ball and stick sculpture with shiny metal connecting sticks, 6 balls; (9) an ascending three-bar chart made of glossy amber and tangerine glass.
 Strictly 9 distinct individual icon objects, perfectly even cells, pure solid white seamless background, little or no cast shadow. No letters or UI.
+
+## 配套网站
+
+- [项目网站](index.html)的品牌标识 [site-logo.svg](site-logo.svg) 与桌面图标同源。[inter-latin.woff2](inter-latin.woff2) 来自锁定的 `@fontsource-variable/inter`。线性图标来自 Lucide，Windows 与 GitHub 标记仅用于指示适用平台和链接目的地。依赖许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
+- [site-night.webp](site-night.webp) 使用上文 `dna.png` 的画面，转为 WebP 用于深色主题和页面底部。所有截图来自 v0.1.1 Windows 桌面程序的独立测试环境。[screenshots](screenshots) 中的九项工具截图与六步导览共用一张序列表征结果图，网站共使用 14 张截图。
+- 以下三张新增插图使用内置 ImageGen 生成后编码为 WebP。站点文件分别为 `docs/site-helix.webp`、`docs/site-desktop.webp` 和 `docs/site-runtime.webp`。后两张保留透明背景。它们是装饰插图，不能用来解释模型输出或具体分子结构。下文记录实际生成提示词。
+
+### site-helix.webp
+
+```text
+Use case: stylized-concept
+Asset type: edge-to-edge right-hand artwork for a premium scientific software landing page. Pure artwork, NO typography, NO logo, NO interface.
+Create a breathtaking macro 3D product render of a single large translucent DNA double helix, floating diagonally upwards from lower LEFT to upper RIGHT. A sculptural dynamic, gently bent helix, fluid and luminous. Two optically clear, smoothly bevelled, broad glass ribbon backbones intertwine around slender, evenly spaced, straight cylindrical glass rungs. Give the backbones believable thickness and detail with very delicate flowing parallel filaments inside the glass, and tapering tips in the distance. Art directed color gradient along the helix from ice cyan to rich electric cobalt blue through periwinkle to delicate violet. Clear glinting caustics, vibrant blue edges, brilliant white highlights. A scattering of tiny glass droplets, a few levitating glossy blue and clear spheres and very delicate out-of-focus molecular ball-and-stick clusters in the background at different depths enhance the scale; keep the image elegant and serene. Large-format tech keynote imagery, meticulous optical quality, realistic reflections and refraction. Bright cool, luminous airy white studio backdrop with a very subtle pale powder blue and lavender glow, NO dark areas or horizon.
+Landscape 3:2 composition. The helix is the hero, fully occupying most of the artwork. Its central 1.5 turns are crisp and close to the viewer on the central-right, with the ends curving into soft focus toward the bottom-left and upper-right edges. Leave the upper left corner completely airy and near white. Soft depth of field. No visible text, labels, UI, watermark or border.
+```
+
+### site-desktop.webp
+
+```text
+Use case: stylized-concept
+Asset type: a single isolated 3D spot illustration with a TRUE transparent background for a premium software product website. Square 1:1 artwork.
+Create a jewel-like 3D glass icon representing a desktop software frontend. Three layered floating rounded-rectangle application windows tilted in 3/4 perspective, gently hovering one behind the other, like a fanned stack of three sleek UI panels. The FRONT window is dominant facing slightly to the left, larger/nearer at its LEFT edge, top edges recede upward toward the right. A frosted very pale icy aqua-white pane with a fine clear glossy rim, a vivid azure blue thin titlebar with three tiny white circles, a subtle translucent cool-blue sidebar with three short horizontal lines, and a sculptural electric blue smooth two-peak area chart on the main pane with one line curving up to a single highlighted data point, a couple of unobtrusive small abstract data marks. The two slim, offset panes behind are translucent sapphire blue and cyan glass, just their distinct overlapping edges peeking above and to the right. Very simple large shapes. The entire stack has elegant optical depth, glossy translucent saturated cobalt edges, pale sky-blue highlights and realistic refraction. High-end minimalist 3D rendering, bright diffuse studio softboxes, luminous. Closely frame the centered object with all corners in view. Fills most of frame. Transparent outside of the object. No other objects. No labels, letters, numbers, actual text, logo, stand, pedestal, scenery, floor, graphic backdrop, cast shadows, border, or watermark.
+```
+
+### site-runtime.webp
+
+```text
+Use case: stylized-concept
+Asset type: a single isolated 3D spot illustration with a TRUE transparent background for a premium software product website. Square 1:1 artwork.
+Create a jewel-like 3D glass icon representing a scientific inference backend. A floating stack of THREE separate, thick, rounded-square compute layers. Each layer is like a glossy wide flat chip with softly bevelled polished edges, translucent and luminous. A simple elegant server stack. Spacious even air gaps between the three layers. Isometric 3/4 perspective from above, horizontal layers, front corner near bottom center. The top layer is frosted very pale lavender-white glass with a minimal embossed violet chip glyph at center, a rounded square with short pins on 4 sides and a small central inset. The middle layer is iridescent light periwinkle and the bottom layer is rich violet amethyst purple glass. Tiny rows of white LED dots near the left front edges. Violet, lilac and iridescent blue highlights. Very simple large shapes. Elegant optical depth, glossy translucent saturated edges, pearly highlights and realistic refraction. High-end minimalist 3D rendering, bright diffuse studio softboxes. Closely frame the centered object with all corners in view, filling most of frame. Transparent outside of the object. No other objects. No labels, letters, numbers, text, logos, stands, pedestals, floor, background shapes, graphic backdrop, cast shadow on ground, border, or watermark.
+```

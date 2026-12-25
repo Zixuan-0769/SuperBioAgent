@@ -2,7 +2,7 @@
 
 Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-HUST/scientist-lightweight-vllm) 常见任务提供九个独立页面。你可以打开模型文件，查看执行流程，切换页面继续工作，再从记录里打开结果。右侧 AI 助手可以连接你指定的对话服务。
 
-**[下载 v0.1.1 · Windows x64](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe)**　[发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1)　[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)　[版本记录](CHANGELOG.md)
+**[下载 v0.1.1 · Windows x64](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe)**　[发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1)　[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)　[版本记录](CHANGELOG.md)　[项目网站](#项目网站)
 
 ![工作台和九项分析工具](docs/screenshots/workbench.png)
 
@@ -75,6 +75,16 @@ Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-
 | `conversations-v1.json` | 最近 30 个会话，每个最多 60 轮。可在 AI 服务设置中单独关掉记录或清除对话 |
 
 除受保护的密钥外，以上记录均为本机明文。请勿使用敏感数据。关闭历史保存会清空对应磁盘记录。手动导出的文件另行保管，JSON 包含分析输入。分析导出保留 `offline-simulation` 来源标记。卸载会保留用户配置。
+
+## 项目网站
+
+[网站入口](docs/index.html)与桌面程序分开维护。本地双击 `docs/index.html` 即可查看中英文介绍、实际界面截图、前后端架构与常见问题。页面使用相对路径，不依赖外部字体、分析服务或 CDN。截图展示 v0.1.1 的中文界面。下载、文档和源码链接指向 GitHub，访问私有资源需要相应权限。
+
+- **导出网站**　用 Node.js 24 执行 `node scripts/build-site.mjs` 或 `pnpm build:site`。无需安装桌面依赖。发布时仅使用 `dist/site/` 内的文件，保持 `index.html` 位于站点根目录并保留 `screenshots/`。支持域名根目录和 `/SuperBioAgent/` 等子路径。请勿将整个仓库或 `docs/` 作为发布产物。
+- **验证网站**　执行 `pnpm install --frozen-lockfile` 后运行 `pnpm test:site`。测试会重新导出网站，使用仅监听本机的临时服务和隔离浏览器检查导航、下载、语言、主题、离线打开与移动端布局。默认查找 Playwright Chromium、Chrome 或 Edge。可通过环境变量 `SITE_BROWSER` 选择 `chrome`、`msedge`、`firefox` 或 `webkit`。后两者需要先安装对应的 Playwright 浏览器。
+- **维护内容**　中英文介绍和工具资料在 [index.html](docs/index.html)，样式在 [site.css](docs/site.css)，交互与导览文案在 [site.js](docs/site.js)。新增图片时同步[导出清单](scripts/build-site.mjs)和[素材说明](docs/ASSETS.zh-CN.md)。更换展示版本时核对链接、截图、安装包大小与 SHA-256，并同步[网站回归测试](tests/desktop/website.mjs)。
+
+网站构建与测试只生成本机文件，不触发部署或桌面应用发布。
 
 ## 开发与后端接入
 

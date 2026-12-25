@@ -1,0 +1,19 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lake" x1="0" x2=".78" y1="0" y2="1">
+      <stop stop-color="#56dfff"/><stop offset=".48" stop-color="#1877ff"/><stop offset="1" stop-color="#4333d4"/>
+    </linearGradient>
+    <linearGradient id="under" x1="0" y1=".25" x2="1" y2=".75">
+      <stop stop-color="#4cf1ec"/><stop offset=".54" stop-color="#8dceff"/><stop offset="1" stop-color="#eff9ff"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#edfaff"/><stop offset="1" stop-color="#c6f4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="252" height="252" x="2" y="2" rx="62" fill="url(#lake)"/>
+  <g transform="rotate(34 128 128)" stroke-linecap="round" fill="none">
+    <path d="M71 39C71 127 185 124 185 217" stroke="url(#under)" stroke-width="24"/>
+    <path d="M102 58H151M116 87H138M116 169H145M103 198H155" stroke="#d6faff" stroke-width="11"/>
+    <path d="M185 39C185 127 71 124 71 217" stroke="url(#top)" stroke-width="25"/>
+  </g>
+</svg>
