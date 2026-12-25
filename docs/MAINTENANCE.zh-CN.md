@@ -42,6 +42,8 @@ Windows 用户数据位于 `%APPDATA%\SuperBioAgent`，macOS 位于 `~/Library/A
 
 ## 官网维护
 
+首页和页尾的两个平台入口分别展示本平台的安装包大小、校验值和安装步骤。正式构建只读取同一正式版本的附件。旧版未提供 DMG 时保留 Windows 入口，DMG 与校验清单不一致时停止部署。文件预览使用 `docs/site-preview.js`，正式构建会移除预览脚本。
+
 - **内容与素材**　修改[页面](index.html)、[样式](site.css)或[交互脚本](site.js)。新增图片同步[导出清单](../scripts/build-site.mjs)和[素材说明](ASSETS.zh-CN.md)。当前版本字段使用 `data-release-text` 和 `data-release-link`，新增入口时更新[浏览器测试](../tests/desktop/website.mjs)。历史截图及功能说明单独核实。
 - **离线预览**　直接打开 `docs/index.html` 或运行 `pnpm build:site`，两者共用[离线样例](site-preview.js)。`pnpm test:site` 会重建预览并使用隔离浏览器检查。可用 `SITE_BROWSER` 指定 `chrome`、`msedge`、`firefox` 或 `webkit`。
 - **正式版核对**　运行 `node scripts/build-site.mjs --release`，然后用 `node tests/desktop/website.mjs` 测试同一份产物。测试期间避免运行会覆盖产物的 `pnpm test:site`。可设置 `EXPECTED_TAG` 核对预期版本。若 GitHub API 匿名请求限流，可使用环境中已有的 `GH_TOKEN`。

@@ -17,12 +17,13 @@ const setup = 'SuperBioAgent-0.1.2-win-x64-setup.exe'
 const sums = 'SHA256SUMS.txt'
 const digest = (body) => createHash('sha256').update(body).digest('hex')
 
-function fixture() {
+function fixture(withMac = false) {
   const files = new Map([
     [setup, Buffer.alloc(1310720, 73)],
     ['SuperBioAgent-Quickstart.zh-CN.md', Buffer.from('测试指南')],
     ['rna-lab.sba-model.json', Buffer.from('{}')],
   ])
+  if (withMac) files.set('SuperBioAgent-mac-arm64.dmg', Buffer.from('macOS fixture'))
   const list = [...files].map(([name, data]) => digest(data) + '  ' + name).join('\r\n') + '\r\n'
   files.set(sums, Buffer.from(list))
   const release = {
@@ -71,6 +72,32 @@ describe('Website release source', () => {
       sha256: digest(files.get(setup)),
       assetIds: [1, 2, 3, 4],
     })
+  })
+
+  it('binds both Mac buttons, dialog and checksum to one verified DMG', async () => {
+    const { release, request, files, list, changeList } = fixture(true)
+    const name = 'SuperBioAgent-mac-arm64.dmg'
+    const manifest = await verifyRelease(release, tag, request)
+    expect(manifest.mac).toEqual({
+      installer: prefix + name,
+      bytes: files.get(name).length,
+      sha256: digest(files.get(name)),
+    })
+    const html = renderRelease(template, manifest)
+    expect(html.split(prefix + name)).toHaveLength(4)
+    assertPublished(html, manifest)
+    expect(() => assertPublished(html.replace(manifest.mac.sha256, 'a'.repeat(64)), manifest)).toThrow()
+    const mac = release.assets.find((asset) => asset.name === name)
+    mac.id++
+    expect(() => assertCurrent(release, manifest, tag)).toThrow('changed')
+    release.assets.push(mac)
+    expect(() => releaseAssets(release)).toThrow('exactly one')
+    release.assets.pop()
+    changeList(list.replace(name, name + '.other'))
+    await expect(verifyRelease(release, tag, request)).rejects.toThrow('DMG')
+    changeList(list)
+    release.assets = release.assets.filter((asset) => asset.name !== name)
+    await expect(verifyRelease(release, tag, request)).rejects.toThrow('DMG')
   })
 
   it('accepts a missing optional GitHub digest only after checking downloaded bytes', async () => {
