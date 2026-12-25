@@ -1,0 +1,105 @@
+name: Publish Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v0.1.[0-9]+']
+
+permissions: {}
+
+concurrency:
+  group: superbioagent-windows-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verify release metadata and history
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')) ||
+      (github.event_name == 'push' && github.event.created && !github.event.deleted && !github.event.forced)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      previous: ${{ steps.history.outputs.previous }}
+      commit: ${{ steps.history.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the tag and its predecessor
+        id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            node scripts/release.mjs check
+            echo "Rehearsal only. The Windows bundle will remain a workflow artifact." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          node scripts/release.mjs check "$GITHUB_REF_NAME" "$previous"
+          commit="$(git rev-parse HEAD)"
+          test "$(git rev-parse --verify "${GITHUB_REF}^{commit}")" = "$commit"
+          git merge-base --is-ancestor "$commit" origin/main
+          git merge-base --is-ancestor "refs/tags/$previous" "$commit"
+          test "$(git rev-parse "refs/tags/${previous}^{commit}")" != "$commit"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: validate
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      package_windows: true
+
+  publish:
+    name: Publish and verify GitHub Release
+    needs: [validate, package]
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v0.1.')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the tested bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-x64
+          path: bundle
+      - name: Check the bundle, create a new release and verify downloaded assets
+        working-directory: bundle
+        shell: bash
+        env:
+          PREVIOUS: ${{ needs.validate.outputs.previous }}
+          EXPECTED_COMMIT: ${{ needs.validate.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v0\.1\.(0|[1-9][0-9]*)$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$PREVIOUS"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$tag" --jq .sha)" = "$EXPECTED_COMMIT"
+          installer="SuperBioAgent-${tag#v}-win-x64-setup.exe"
+          assets=("$installer" SuperBioAgent-Quickstart.zh-CN.md rna-lab.sba-model.json)
+          printf '%s\n' "${assets[@]}" | cmp - <(cut -c 67- SHA256SUMS.txt)
+          sha256sum --strict --check SHA256SUMS.txt
+          test -s release-notes.md
+          gh release create "$tag" "${assets[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "SuperBioAgent $tag · Windows x64" --notes-file release-notes.md
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/recheck"
+          for file in "${assets[@]}" SHA256SUMS.txt; do
+            cmp "$file" "$RUNNER_TEMP/recheck/$file"
+          done
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
 
 Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-HUST/scientist-lightweight-vllm) 常见任务提供九个独立页面。你可以打开模型文件，查看执行流程，切换页面继续工作，再从记录里打开结果。右侧 AI 助手可以连接你指定的对话服务。
 
-**[下载 v0.1.1 · Windows x64](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe)**　[发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1)　[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)　[版本记录](CHANGELOG.md)　[项目网站](#项目网站)
+**[下载 v0.1.1 · Windows x64](https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe)**　[发布说明与校验文件](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1)　[使用指南](docs/SuperBioAgent-Quickstart.zh-CN.md)　[版本记录](CHANGELOG.md)　[项目官网](https://lab.sage.org.ai/SuperBioAgent/)　[自动检查和发布](#自动检查和发布)
 
 ![工作台和九项分析工具](docs/screenshots/workbench.png)
 
@@ -78,13 +78,31 @@ Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-
 
 ## 项目网站
 
-[网站入口](docs/index.html)与桌面程序分开维护。本地双击 `docs/index.html` 即可查看中英文介绍、实际界面截图、前后端架构与常见问题。页面使用相对路径，不依赖外部字体、分析服务或 CDN。截图展示 v0.1.1 的中文界面。下载、文档和源码链接指向 GitHub，访问私有资源需要相应权限。
+[网站入口](docs/index.html)与桌面程序分开维护。本地双击 `docs/index.html` 即可查看中英文介绍、实际界面截图、前后端架构与常见问题。页面使用相对路径，不依赖外部字体、分析服务或 CDN。截图展示 v0.1.1 的中文界面。桌面源码和 Windows 安装包可直接访问。Scientist-vLLM 后端仓库另有访问权限要求。
 
 - **导出网站**　用 Node.js 24 执行 `node scripts/build-site.mjs` 或 `pnpm build:site`。无需安装桌面依赖。发布时仅使用 `dist/site/` 内的文件，保持 `index.html` 位于站点根目录并保留 `screenshots/`。支持域名根目录和 `/SuperBioAgent/` 等子路径。请勿将整个仓库或 `docs/` 作为发布产物。
 - **验证网站**　执行 `pnpm install --frozen-lockfile` 后运行 `pnpm test:site`。测试会重新导出网站，使用仅监听本机的临时服务和隔离浏览器检查导航、下载、语言、主题、离线打开与移动端布局。默认查找 Playwright Chromium、Chrome 或 Edge。可通过环境变量 `SITE_BROWSER` 选择 `chrome`、`msedge`、`firefox` 或 `webkit`。后两者需要先安装对应的 Playwright 浏览器。
 - **维护内容**　中英文介绍和工具资料在 [index.html](docs/index.html)，样式在 [site.css](docs/site.css)，交互与导览文案在 [site.js](docs/site.js)。新增图片时同步[导出清单](scripts/build-site.mjs)和[素材说明](docs/ASSETS.zh-CN.md)。更换展示版本时核对链接、截图、安装包大小与 SHA-256，并同步[网站回归测试](tests/desktop/website.mjs)。
 
-网站构建与测试只生成本机文件，不触发部署或桌面应用发布。
+本地构建和测试只生成本机文件。远程部署由 GitHub Actions 处理。
+
+## 自动检查和发布
+
+| 工作流 | 何时启动 | 完成的工作 |
+| --- | --- | --- |
+| [CI](https://github.com/intellistream/SuperBioAgent/actions/workflows/ci.yml) | 推送分支、创建或更新 PR、手动运行 | 在 Windows 上校验目录和类型，执行单元测试、格式检查、网站回归、桌面构建及 Electron 端到端测试 |
+| [官网发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml) | 网站文件合入或推送到 `main`，或从 `main` 手动运行 | 在 Linux 上导出并用 Chrome 检查站点。通过后只把 `dist/site/` 发布到 [项目官网](https://lab.sage.org.ai/SuperBioAgent/) |
+| [Windows 发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/release.yml) | 新建并推送符合规则的 `v0.1.x` 标签，或手动运行 | 复用 CI，在独立 Windows 环境内打包、安装、测试和卸载。仅合规标签可发布 GitHub Release |
+
+官网监听入口、样式、交互脚本、图片、截图、字体和许可，以及站点构建脚本和 Pages 工作流。单独修改 README 或桌面代码不会触发官网部署。具体范围见 [pages.yml](.github/workflows/pages.yml)。可在 Actions 中选择工作流，点击 **Run workflow**，使用 `main` 重新运行。
+
+### Windows 版本流程
+
+1. 在新版本变更中同步 `package.json`、README、使用指南、更新日志和关于页。更新日志的第一节用 `## v0.1.x` 或相应的版本链接。合入 `main` 后确认 CI 通过。
+2. 在 Windows 发布工作流中选择 **main** 手动运行可做一次打包演练。下载本次运行的 `windows-x64` 工件做升级和历史数据检查。演练不会创建标签，也不会发布 Release。
+3. 正式发布时，从已验证的主线提交创建下一个版本标签并单独推送。版本必须与 `package.json` 一致，且恰好比最新正式 Release 多一个修订号。只允许 `v0.1.x`。进入 `v0.2.0` 前须单独获得明确批准并同步更新发布规则。
+4. 验证通过后，工作流会上传安装程序、中文指南、示例模型描述和 `SHA256SUMS.txt`，随后回下载核对。手动选择已有标签会执行同样的正式发布检查。遇到已发布的版本或中断的草稿，先核对发布页及运行日志，不要重写标签或覆盖旧附件。
+5. 官网展示的版本由站点文件指定。核对新安装包的摘要后更新官网版本、链接、校验值和对应的测试，合入 `main` 即可更新站点。
 
 ## 开发与后端接入
 

@@ -2,6 +2,16 @@ name: Publish SuperBioAgent website
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/index.html'
+      - 'docs/site*'
+      - 'docs/screenshots/**'
+      - 'docs/inter-latin.woff2'
+      - 'docs/THIRD-PARTY-NOTICES.txt'
+      - 'scripts/build-site.mjs'
+      - '.github/workflows/pages.yml'
 
 permissions: {}
 
@@ -13,10 +23,11 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      - name: Check out main
+      - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -27,8 +38,16 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      - name: Build the website
-        run: node scripts/build-site.mjs
+      - name: Use pnpm from package.json
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install locked test tools without desktop install scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build and test the website
+        env:
+          SITE_BROWSER: chrome
+        run: pnpm test:site
 
       - name: Upload the website only
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
