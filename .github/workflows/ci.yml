@@ -79,3 +79,30 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+  macos:
+    name: Build and test macOS arm64 DMG
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm dist:mac
+      - name: Mount the disk image, verify signature and test the installed app
+        run: bash scripts/test-mac.sh
+      - name: Upload the verified macOS disk image and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64
+          path: dist/macos-arm64/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

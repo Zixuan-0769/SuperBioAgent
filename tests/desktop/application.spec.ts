@@ -558,6 +558,8 @@ test('assistant switches services without carrying over drafts, handles compact 
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 640))
     await page.keyboard.press('Control+j')
     await expect(page.locator('aside.assistant.drawer')).toBeVisible()
+    // Let the drawer's first animation frame focus the composer before moving focus to the handle.
+    await expect(page.getByLabel('输入消息', { exact: true })).toBeFocused()
     const bar = page.getByRole('separator', { name: '调整对话宽度' })
     await bar.press('ArrowLeft')
     await expect(bar).toHaveAttribute('aria-valuenow', '368')
@@ -593,4 +595,25 @@ test('assistant switches services without carrying over drafts, handles compact 
   } finally {
     await server.close()
   }
+})
+
+test('macOS native menus, platform label and Command shortcuts', async () => {
+  test.skip(process.platform !== 'darwin')
+  expect(await page.evaluate(() => window.superBio.isMac)).toBe(true)
+  expect(await app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items.length)).toBeGreaterThan(0)
+  await expect(page.locator('.system-controls')).toHaveCount(0)
+  await expect(page.locator('.search-trigger kbd')).toHaveText('⌘ K')
+  await page.keyboard.press('Meta+k')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('Meta+j')
+  await expect(page.locator('aside.assistant')).toBeVisible()
+  await page.keyboard.press('Meta+j')
+  await expect(page.locator('aside.assistant')).toBeHidden()
+  await nav('关于')
+  await expect(page.locator('.about-brand')).toContainText('macOS · Apple Silicon')
+  await nav('序列表征')
+  await page.keyboard.press('Meta+Enter')
+  await expect(page.locator('.task-heading .status')).toHaveText('运行中')
 })
