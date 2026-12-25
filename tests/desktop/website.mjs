@@ -5,10 +5,21 @@ import { createServer } from 'node:http'
 import { extname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
+import { renderRelease } from '../../scripts/site-release.mjs'
+import site from '../../docs/site-preview.js'
 
 // Serve only the exported files. The prefix catches accidental root-relative paths.
 const folder = fileURLToPath(new URL('../../dist/site/', import.meta.url))
 const prefix = '/SuperBioAgent/'
+const release = JSON.parse(readFileSync(new URL('../../dist/site-release.json', import.meta.url), 'utf8'))
+const repo = 'https://github.com/intellistream/SuperBioAgent'
+const next = '0.1.' + (Number(release.tag.split('.')[2]) + 1)
+const simulated = {
+  tag: 'v' + next,
+  bytes: 146800640,
+  sha256: 'ab'.repeat(32),
+  installer: repo + '/releases/download/v' + next + '/SuperBioAgent-' + next + '-win-x64-setup.exe',
+}
 const files = new Map()
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -26,6 +37,11 @@ for (const relative of readdirSync(folder, { recursive: true })) {
   assert.ok(type, 'Unrecognized site file: ' + relative)
   files.set(prefix + relative.split(sep).join('/'), { type, body: readFileSync(join(folder, relative)) })
 }
+// Exercise a different release without touching the tested Pages artifact.
+files.set(prefix + 'next.html', {
+  type: mime['.html'],
+  body: renderRelease(readFileSync(new URL('../../docs/index.html', import.meta.url), 'utf8'), simulated),
+})
 const server = createServer((req, res) => {
   const file = files.get(req.url === prefix ? prefix + 'index.html' : req.url)
   if (!file) return res.writeHead(404).end()
@@ -108,9 +124,43 @@ async function verifyLayout(page) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
 }
 
+async function checkRelease(page, expected) {
+  const { tag, bytes, sha256, installer } = expected
+  const size = (bytes / 1024 ** 2).toFixed(1) + ' MiB'
+  const version = tag.slice(1)
+  assert.equal(
+    installer,
+    repo + '/releases/download/' + tag + '/SuperBioAgent-' + version + '-win-x64-setup.exe',
+  )
+  assert.match(sha256, /^[a-f0-9]{64}$/)
+  await expect(page.locator('.update')).toContainText(tag)
+  await expect(page.locator('.requirements')).toContainText(size)
+  await expect(page.locator('.closing p')).toContainText(tag)
+  await expect(page.locator('.closing p')).toContainText(size)
+  await expect(page.locator('#download-title')).toContainText(tag)
+  await expect(page.locator('.build-size')).toContainText(size)
+  await expect(page.locator('#digest')).toHaveText(sha256)
+  await expect(page.locator('[data-download], #installer')).toHaveCount(3)
+  for (const link of await page.locator('[data-download], #installer').all())
+    await expect(link).toHaveAttribute('href', installer)
+  for (const [field, count, path] of [
+    ['release', 3, '/releases/tag/' + tag],
+    ['guide', 3, '/blob/' + tag + '/docs/SuperBioAgent-Quickstart.zh-CN.md'],
+    ['example', 1, '/releases/download/' + tag + '/rna-lab.sba-model.json'],
+    ['tasks', 1, '/tree/' + tag + '/src/renderer/src/tasks'],
+    ['provider', 1, '/blob/' + tag + '/src/main/providers/analysis.ts'],
+    ['upstream', 2, '/blob/' + tag + '/docs/UPSTREAM.zh-CN.md'],
+  ]) {
+    const links = page.locator('[data-release-link="' + field + '"]')
+    await expect(links).toHaveCount(count)
+    for (const link of await links.all()) await expect(link).toHaveAttribute('href', repo + path)
+  }
+}
+
 async function checkDesktop(page) {
   const el = (selector) => page.locator(selector)
   await verifyLayout(page)
+  await checkRelease(page, release)
   await expect(el('h1')).toHaveText('SuperBioAgent')
   await expect(el('html')).toHaveAttribute('lang', 'zh-CN')
   await expect(el('html')).toHaveAttribute('data-theme', 'light')
@@ -189,6 +239,7 @@ async function checkDesktop(page) {
   }
   await el('#language').click()
   await el('#theme').click()
+  await checkRelease(page, release)
   await expect(el('.tagline')).toHaveText('A bioinformatics workbench')
   await expect(el('#download-dialog .notice')).toContainText('directly from GitHub')
   await expect(el('#tool-detail')).toHaveText(await el('#tool-benchmark').getAttribute('data-info-en'))
@@ -241,9 +292,7 @@ async function checkDialogs(page) {
       },
     }),
   )
-  const digest = '34901ebc39149ac2ba8d19629e08a767a265670fcbe04f9fcbc4c90f1b25f4ba'
-  const installer =
-    'https://github.com/intellistream/SuperBioAgent/releases/download/v0.1.1/SuperBioAgent-0.1.1-win-x64-setup.exe'
+  const { sha256: digest, installer } = release
   for (const link of await el('[data-download]').all()) {
     await expect(link).toHaveAttribute('href', installer)
     await link.click()
@@ -328,6 +377,7 @@ try {
 
   const direct = new URL('../../docs/index.html', import.meta.url).href
   const local = await openPage(browser, direct, { offline: true, reducedMotion: 'no-preference' })
+  await checkRelease(local, site.preview)
   await local.locator('#tour-launch').click()
   await expect(local.locator('#autoplay')).toHaveAccessibleName('暂停')
   await expect(local.locator('#count')).toHaveText('2 / 6', { timeout: 9000 })
@@ -336,11 +386,33 @@ try {
   await local.close()
 
   const basic = await openPage(browser, base, { javaScriptEnabled: false, viewport: mobile })
+  await checkRelease(basic, release)
   await expect(basic.locator('.static-tools a')).toHaveCount(9)
   await expect(basic.locator('.pathway:visible')).toHaveCount(3)
   await expect(basic.locator('.hero-actions [data-download]')).toBeVisible()
   await verifyLayout(basic)
   await basic.close()
+  const future = await openPage(browser, base + 'next.html')
+  await checkRelease(future, simulated)
+  await future.locator('#language').click()
+  await checkRelease(future, simulated)
+  await future.locator('[data-download]').first().click()
+  await future.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.copied = text
+        },
+      },
+    }),
+  )
+  await future.locator('#copy').click()
+  assert.equal(await future.evaluate(() => window.copied), simulated.sha256)
+  await future.close()
+  const plain = await openPage(browser, base + 'next.html', { javaScriptEnabled: false })
+  await checkRelease(plain, simulated)
+  await plain.close()
   assert.deepEqual(errors, [])
   console.log(
     'Passed site checks for navigation, screenshots, architecture, links, downloads, localization, responsive layout, offline and script-free viewing.',

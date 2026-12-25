@@ -80,19 +80,20 @@ Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-
 
 [网站入口](docs/index.html)与桌面程序分开维护。本地双击 `docs/index.html` 即可查看中英文介绍、实际界面截图、前后端架构与常见问题。页面使用相对路径，不依赖外部字体、分析服务或 CDN。截图展示 v0.1.1 的中文界面。桌面源码和 Windows 安装包可直接访问。Scientist-vLLM 后端仓库另有访问权限要求。
 
-- **导出网站**　用 Node.js 24 执行 `node scripts/build-site.mjs` 或 `pnpm build:site`。无需安装桌面依赖。发布时仅使用 `dist/site/` 内的文件，保持 `index.html` 位于站点根目录并保留 `screenshots/`。支持域名根目录和 `/SuperBioAgent/` 等子路径。请勿将整个仓库或 `docs/` 作为发布产物。
+- **离线预览**　双击源文件或用 Node.js 24 执行 `pnpm build:site`。两者共用[固定样例](docs/site-preview.js)，无需联网或安装桌面依赖。导出结果位于 `dist/site/`，可直接打开，也支持域名根目录和 `/SuperBioAgent/` 等子路径。
 - **验证网站**　执行 `pnpm install --frozen-lockfile` 后运行 `pnpm test:site`。测试会重新导出网站，使用仅监听本机的临时服务和隔离浏览器检查导航、下载、语言、主题、离线打开与移动端布局。默认查找 Playwright Chromium、Chrome 或 Edge。可通过环境变量 `SITE_BROWSER` 选择 `chrome`、`msedge`、`firefox` 或 `webkit`。后两者需要先安装对应的 Playwright 浏览器。
-- **维护内容**　中英文介绍和工具资料在 [index.html](docs/index.html)，样式在 [site.css](docs/site.css)，交互与导览文案在 [site.js](docs/site.js)。新增图片时同步[导出清单](scripts/build-site.mjs)和[素材说明](docs/ASSETS.zh-CN.md)。更换展示版本时核对链接、截图、安装包大小与 SHA-256，并同步[网站回归测试](tests/desktop/website.mjs)。
+- **维护内容**　中英文介绍和工具资料在 [index.html](docs/index.html)，样式在 [site.css](docs/site.css)，交互与导览文案在 [site.js](docs/site.js)。新增图片时同步[导出清单](scripts/build-site.mjs)和[素材说明](docs/ASSETS.zh-CN.md)。`data-release-text` 和 `data-release-link` 标记自动写入的字段。新增入口时同步[网站回归测试](tests/desktop/website.mjs)。历史截图、功能说明及其适用版本须单独审核。
+- **核对正式版**　执行 `node scripts/build-site.mjs --release` 从 GitHub 读取最新正式版并回下载校验，随后用 `node tests/desktop/website.mjs` 检查这份产物。可设置环境变量 `EXPECTED_TAG` 指定预期标签。若遇 GitHub API 匿名限流，可使用本机已有的 `GH_TOKEN`。不要在此步骤运行 `pnpm test:site`，它会重新生成离线预览。
 
-本地构建和测试只生成本机文件。远程部署由 GitHub Actions 处理。
+本地命令不会部署。GitHub Pages 只上传 `dist/site/`，校验用的 `dist/site-release.json`、预览脚本和安装包均不进入网站产物。
 
 ## 自动检查和发布
 
 | 工作流 | 何时启动 | 完成的工作 |
 | --- | --- | --- |
 | [CI](https://github.com/intellistream/SuperBioAgent/actions/workflows/ci.yml) | 推送分支、创建或更新 PR、手动运行 | 在 Windows 上校验目录和类型，执行单元测试、格式检查、网站回归、桌面构建及 Electron 端到端测试 |
-| [官网发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml) | 网站文件合入或推送到 `main`，或从 `main` 手动运行 | 在 Linux 上导出并用 Chrome 检查站点。通过后只把 `dist/site/` 发布到 [项目官网](https://lab.sage.org.ai/SuperBioAgent/) |
-| [Windows 发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/release.yml) | 新建并推送符合规则的 `v0.1.x` 标签，或手动运行 | 复用 CI，在独立 Windows 环境内打包、安装、测试和卸载。仅合规标签可发布 GitHub Release |
+| [官网发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml) | Windows 正式发布通过校验、网站文件推送到 `main` 或从 `main` 手动运行 | 校验同一版的发布附件，生成静态页面并用 Chrome 检查，部署后复核[线上官网](https://lab.sage.org.ai/SuperBioAgent/)和下载地址 |
+| [Windows 发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/release.yml) | 新建并推送符合规则的 `v0.1.x` 标签，或手动运行 | 复用 CI，在独立 Windows 环境内打包、安装、测试和卸载。仅合规标签可发布 GitHub Release，发布后自动触发并等待官网验收 |
 
 官网监听入口、样式、交互脚本、图片、截图、字体和许可，以及站点构建脚本和 Pages 工作流。单独修改 README 或桌面代码不会触发官网部署。具体范围见 [pages.yml](.github/workflows/pages.yml)。可在 Actions 中选择工作流，点击 **Run workflow**，使用 `main` 重新运行。
 
@@ -102,7 +103,15 @@ Windows 桌面分析工作台，围绕 [Scientist-vLLM](https://github.com/vLLM-
 2. 在 Windows 发布工作流中选择 **main** 手动运行可做一次打包演练。下载本次运行的 `windows-x64` 工件做升级和历史数据检查。演练不会创建标签，也不会发布 Release。
 3. 正式发布时，从已验证的主线提交创建下一个版本标签并单独推送。版本必须与 `package.json` 一致，且恰好比最新正式 Release 多一个修订号。只允许 `v0.1.x`。进入 `v0.2.0` 前须单独获得明确批准并同步更新发布规则。
 4. 验证通过后，工作流会上传安装程序、中文指南、示例模型描述和 `SHA256SUMS.txt`，随后回下载核对。手动选择已有标签会执行同样的正式发布检查。遇到已发布的版本或中断的草稿，先核对发布页及运行日志，不要重写标签或覆盖旧附件。
-5. 官网展示的版本由站点文件指定。核对新安装包的摘要后更新官网版本、链接、校验值和对应的测试，合入 `main` 即可更新站点。
+5. 正式版回下载校验成功后，[Windows 发布流程](.github/workflows/release.yml)使用内置令牌调用 `main` 上的官网工作流并传入预期标签，跟踪对应的运行编号。打包演练、草稿和预发布都不会切换官网版本。
+
+### 官网自动同步与重试
+
+[构建脚本](scripts/site-release.mjs)从同一份正式 Release 读取标签、带版本的安装包地址、字节数和 SHA-256。脚本回下载附件，核对文件大小、`SHA256SUMS.txt` 及 GitHub 提供的摘要。安装包按 MiB 显示一位小数。中文和英文页面、安装指南、示例文件、下载弹窗及校验值复制操作共用同一份版本信息。网页加载时无需访问 GitHub API。
+
+部署前会复查最新正式版本、附件标识和当前线上版本。缺失、冲突或降级会中止部署。部署后核对官网展示，并从公开下载地址重新读取安装包，比对实际大小和 SHA-256。Actions 运行摘要记录版本、下载地址、原始字节数和完整 SHA-256。
+
+如果 Windows 已成功发布而官网同步失败，查看对应的 Pages 日志。排除网络或校验问题后，仅在[官网发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml)中从 `main` 运行 **Run workflow**。可填入原标签以避免误发另一版本，留空会重新校验最新正式版。不要重新打标签、覆盖附件或再次发布 Windows。
 
 ## 开发与后端接入
 

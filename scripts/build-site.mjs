@@ -1,6 +1,25 @@
-import { copyFileSync, lstatSync, mkdirSync, readdirSync } from 'node:fs'
+import {
+  appendFileSync,
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import site from '../docs/site-preview.js'
+import { latestRelease, renderRelease, verifyRelease } from './site-release.mjs'
+
+const [mode, ...extra] = process.argv.slice(2)
+if (extra.length || (mode && mode !== '--release')) throw new Error('Usage: build-site.mjs [--release]')
+// Production has no sample-data fallback. Complete verification before touching existing output.
+const release =
+  mode === '--release'
+    ? await verifyRelease(await latestRelease(process.env.GH_TOKEN), process.env.EXPECTED_TAG)
+    : site.preview
+const json = JSON.stringify(release)
 
 // Keep unrelated documents, desktop binaries and local settings out of the public artifact.
 const docs = fileURLToPath(new URL('../docs/', import.meta.url))
@@ -49,6 +68,20 @@ for (const folder of ['', 'screenshots']) {
 for (const file of assets) {
   const source = join(docs, file)
   if (!lstatSync(source).isFile()) throw new Error('Expected a regular file at docs/' + file)
-  copyFileSync(source, join(output, file))
+  if (file === 'index.html') {
+    writeFileSync(join(output, file), renderRelease(readFileSync(source, 'utf8'), release))
+  } else {
+    copyFileSync(source, join(output, file))
+  }
 }
-console.log('Built ' + assets.size + ' static files in dist/site')
+// Keep the independent test expectation outside the public artifact.
+writeFileSync(new URL('../dist/site-release.json', import.meta.url), json + '\n')
+if (mode === '--release' && process.env.GITHUB_OUTPUT)
+  appendFileSync(process.env.GITHUB_OUTPUT, 'release=' + json + '\n')
+console.log(
+  'Built ' +
+    assets.size +
+    ' static files in dist/site for ' +
+    release.tag +
+    (mode ? ' (verified)' : ' (preview)'),
+)

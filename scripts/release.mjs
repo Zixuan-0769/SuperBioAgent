@@ -8,7 +8,7 @@ const guide = 'SuperBioAgent-Quickstart.zh-CN.md'
 const example = 'rna-lab.sba-model.json'
 
 // v0.2.0 and later require a separately approved change to the release policy.
-function patchNumber(tag) {
+export function patchNumber(tag) {
   const match = /^v0\.1\.(0|[1-9]\d*)$/.exec(tag)
   if (!match || !Number.isSafeInteger(Number(match[1]))) {
     throw new Error('Only canonical v0.1.x release tags are allowed')
