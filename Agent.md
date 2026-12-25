@@ -19,6 +19,8 @@
 
 ## 工程边界
 
+桌面开发、后端接入、本地数据、官网构建和发布排障见[维护手册](docs/MAINTENANCE.zh-CN.md)。
+
 - 主进程的 app 管理窗口与协议，ipc 校验调用来源和载荷，services 负责业务，providers 隔离外部或本地执行，storage 管理数据与密钥。preload 只暴露逐项授权的 API。renderer 禁止直接访问 Node、任意文件与网络。shared 不依赖 React、Electron 或主进程。
 - 页面按 features 划分。各任务的表单与输出放在 tasks 的对应目录。通用 UI、图表和主题分别归入 shared/ui、shared/charts、shared/styles。共享协议在 src/shared/contracts，模型约定在 src/shared/models，任务配置在 src/shared/tasks。
 - React 组件用 PascalCase，函数和变量用 camelCase。TypeScript 使用严格模式和可辨识联合。新增依赖先评估维护状态、体积、许可证及替代方案。使用 pnpm 与锁文件，勿手工修改生成代码和锁文件。

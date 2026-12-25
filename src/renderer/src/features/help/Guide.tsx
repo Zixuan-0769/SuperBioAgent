@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Boxes,
   ChartSpline,
+  CirclePlay,
   FolderOpen,
   Keyboard,
   MessagesSquare,
@@ -12,11 +13,11 @@ import {
 import { Row } from '../../shared/ui/Rows'
 import { Heading } from '../../shared/ui/elements'
 import { useApp } from '../../app/state'
-import { preset } from '../../../../shared/tasks/samples'
+
 const sections = [
   {
     icon: FolderOpen,
-    title: '从模型文件开始',
+    title: '打开或更换模型',
     text: '进入任意分析工具，点击「打开文件」或将 .sba-model.json 拖到模型卡片。也可以从模型库选择兼容文件。序列表征默认使用 RNA-FM。模型库可以登记本机权重，仅记录文件位置和大小。',
   },
   {
@@ -52,20 +53,27 @@ const sections = [
 ]
 export function Guide() {
   const { go } = useApp()
+  const openExample = (model: 'RNA-FM' | 'ScientistTextEncoder') =>
+    go({ page: 'task', kind: 'embedding', model })
   return (
     <div className="narrow">
-      <Heading title="使用指南">
-        <button
-          className="btn primary"
-          onClick={() =>
-            go({ page: 'task', kind: 'embedding', original: preset('embedding', 'ScientistTextEncoder') })
-          }
-        >
-          打开文本示例
-          <ArrowRight size={15} />
-        </button>
-      </Heading>
+      <Heading title="使用指南" />
       <div className="surface preferences guide">
+        <Row
+          icon={CirclePlay}
+          title="开始使用"
+          body="打开内置示例，保留默认参数，点击「开始分析」。完成后，将鼠标移到向量热图上查看数值。你可以随时从「任务记录」重新打开结果。"
+        >
+          <div className="guide-actions">
+            <button className="btn primary" onClick={() => openExample('RNA-FM')}>
+              打开 RNA 示例
+              <ArrowRight size={15} />
+            </button>
+            <button className="btn" onClick={() => openExample('ScientistTextEncoder')}>
+              打开文本示例
+            </button>
+          </div>
+        </Row>
         {sections.map((s) => (
           <Row key={s.title} icon={s.icon} title={s.title} body={s.text}>
             {null}
