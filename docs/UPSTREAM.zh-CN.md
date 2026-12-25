@@ -10,7 +10,7 @@
 
 | 层次 | 代码和证据 | 对桌面端的影响 |
 | --- | --- | --- |
-| 当前安装包 | [扩展声明](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/src/scientist_vllm/vllm-hust-extension-v0.3.json)、[注册入口](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/src/scientist_vllm/__init__.py) | 0.1.0 是 CPU 实验验证构建。当前原生注册入口为普通文本编码探针 ScientistTextEncoder。不要据此宣传已经能用新版服务运行生物模型。 |
+| 当前安装包 | [扩展声明](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/src/scientist_vllm/vllm-hust-extension-v0.3.json)、[注册入口](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/src/scientist_vllm/__init__.py) | 上游 0.1.0 是 CPU 实验验证构建。已注册的 ScientistTextEncoder 用于验证普通文本编码。这项验证无法说明新版服务对生物模型的支持情况。 |
 | 宿主与应用接入 | [调用示例](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/examples/native_requests/README.md)、[并发请求](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/tests/native/host_loopback/parallel-dev733.md)、[请求标识](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/tests/native/host_loopback/request-id-dev733.md) | 上游希望应用使用标准 OpenAI 兼容客户端。模型公开名、服务地址和鉴权由服务方提供。宿主维护请求生命周期。客户端无需导入装配图或底层插件。 |
 | 历史任务及验收 | [历史目录](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/docs/benchmark/model_tasks.json)、[审计清单](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/docs/benchmark/model_task_coverage.zh-CN.md) | 适合用来决定交互形式、示例和结果图。历史证据绑定具体版本、检查点、用例与设备。 |
 
@@ -53,18 +53,13 @@
 | 分子对接 | DynamicBind、SurfDock | 查看虚构口袋，在几个三维姿态之间切换 | 仅为空间关系示意，不计算结合或能量 |
 | 性能对比 | 跨模型性能对照及 dev733 并发记录 | 在批量对比和并发回放之间切换 | 吞吐与延迟为模拟值，回放保留请求与调用的对应关系 |
 
-「模型库 → 历史目录」保留完整的历史索引。「本地文件」显示 16 份随安装包交付的模型描述文件和用户导入的文件。登记权重只在本地保存文件信息。设计、翻译、多链输入、迭代和复杂文件任务仍有部分未提供可执行页面。那些任务需要另行确认输入文件、数据身份、输出粒度和展示要求。
+「模型库 → 历史目录」保留完整的历史索引。「本地文件」显示 16 份随安装包交付的模型描述文件和用户导入的文件。登记权重只在本地保存文件信息。设计、翻译、多链输入、迭代和复杂文件任务仍有部分未提供可执行页面。这些场景的输入文件、数据标识、输出粒度和展示方式仍待明确。
 
 ## 最贴近当前重构的两个例子
 
 1. 在「使用指南」点击「打开文本示例」，或在「序列表征 → 模型库」选择 ScientistTextEncoder。普通文本输入、整段向量输出代表当前验证包的对外形态。演示在本机生成向量，不发送 HTTP 请求。
 2. 在“性能对比”选择“并发回放”。第一个场景里 6 个请求对应 4 次调用，C4 早于 C3 完成。第二个场景里 7 个请求对应 5 次调用，有 3 个请求取消。某个请求退出时，同次调用的另一个请求仍可收到结果。程序采用重新编号的 R 与 C 和示意进度，未复制上游事件标识、环境或测量数据。参考[并发事件记录](https://github.com/vLLM-HUST/scientist-lightweight-vllm/blob/27a669a3ebf006025257008c85ea8a856e5c1d51/tests/native/host_loopback/parallel-dev733.md)。
 
-## 后端重构后的接入顺序
+## 资料范围
 
-1. 以服务实际公开的模型名和能力为准。先用普通文本在测试服务核对鉴权、输入顺序、返回维度和取消语义，再启用对应入口。不要将历史模型目录当成服务发现接口。
-2. 让 React 页面的分析请求继续通过 TaskService 提交，对话与模型文件走各自的独立接口。把真实请求的连接、错误转换、取消和超时放在主进程适配器内。区分本地任务 ID、服务返回的请求 ID 和共享调用 ID。
-3. 给真实结果单独建立带来源和版本的存储，禁止用演示函数补出丢失的真实结果。关闭模拟失败和定时进度，使用服务端状态或不确定进度提示。
-4. 按任务对齐单位、批量索引、部分响应、失败和导出格式。结构文件、单细胞矩阵及大规模张量的传输契约需要由后端明确后再实现。
-
-本次核对覆盖源码入口、扩展清单、迁移资料、模型目录及任务证据和代表测试说明。没有运行上游 Python 包、设备模型或实验套件。
+这份分析依据上游源码、扩展清单、迁移资料、模型目录和代表性测试记录。文中的统计来自上述快照，未独立运行上游 Python 包、模型或实验套件。
