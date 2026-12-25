@@ -97,7 +97,8 @@ jobs:
           test -s release-notes.md
           gh release create "$tag" "${assets[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "SuperBioAgent $tag · Windows x64" --notes-file release-notes.md
+            --title "SuperBioAgent $tag · Windows x64" --notes-file release-notes.md \
+            --generate-notes --notes-start-tag "$PREVIOUS"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/recheck"
           for file in "${assets[@]}" SHA256SUMS.txt; do
             cmp "$file" "$RUNNER_TEMP/recheck/$file"

@@ -78,4 +78,4 @@ Ctrl + K 搜索，Ctrl + Enter 开始分析，Ctrl + J 开关 AI 助手，Ctrl +
 - 在「偏好设置 → AI 服务」关闭「保存对话记录」可清除磁盘上的对话。关闭保存后，当次会话内仍可查看。再次开启会把当前记录重新保存。移除服务会移除配置和密钥，对话记录可单独清除。
 - 卸载请到 Windows「设置 → 应用 → 已安装的应用」。卸载保留用户配置、源文件及导出文件。
 
-[版本记录](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/CHANGELOG.md) · [上游任务分析](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/UPSTREAM.zh-CN.md) · [参考素材](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/ASSETS.zh-CN.md)
+[历史版本](https://github.com/intellistream/SuperBioAgent/releases) · [上游任务分析](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/UPSTREAM.zh-CN.md) · [参考素材](https://github.com/intellistream/SuperBioAgent/blob/v0.1.1/docs/ASSETS.zh-CN.md)

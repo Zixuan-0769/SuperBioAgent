@@ -26,6 +26,12 @@
     "check": "pnpm check:structure && pnpm typecheck && pnpm test && prettier --check src resources scripts tests *.ts *.yml",
     "check:structure": "node scripts/check-structure.mjs"
   },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 108,
+    "trailingComma": "all"
+  },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/noto-sans-sc": "5.3.2",

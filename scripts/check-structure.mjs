@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { posix } from 'node:path'
-const spec = readFileSync('Agent.md', 'utf8').replaceAll('\r\n', '\n')
+const spec = readFileSync('AGENTS.md', 'utf8').replaceAll('\r\n', '\n')
 const block = spec.split('```directories\n')[1]?.split('\n```')[0]
-if (!block) throw new Error('Agent.md 中缺少目录清单')
+if (!block) throw new Error('AGENTS.md 中缺少目录清单')
 const allowed = new Set(block.split('\n'))
 const ignored = new Set([
   '.git',
@@ -30,6 +30,6 @@ visit('.')
 const added = [...actual].filter((p) => !allowed.has(p))
 const missing = [...allowed].filter((p) => !actual.has(p))
 if (added.length || missing.length) {
-  console.error('目录与 Agent.md 不一致。请核对人类批准的变更范围。', { added, missing })
+  console.error('目录与 AGENTS.md 不一致。请核对人类批准的变更范围。', { added, missing })
   process.exitCode = 1
 } else console.log('目录清单匹配，共 ' + allowed.size + ' 个目录')

@@ -28,8 +28,8 @@ describe('Windows release policy', () => {
 
   it('matches the current desktop metadata', () => {
     const metadata = releaseInfo(resolve('.'))
-    expect(metadata.changes).not.toContain('\n## [v')
-    expect(metadata.installer).toContain(metadata.version)
+    expect(metadata.tag).toBe('v' + metadata.version)
+    expect(metadata.installer).toBe('SuperBioAgent-' + metadata.version + '-win-x64-setup.exe')
   })
 
   it('exports only the installer, guide, example, checksums and notes for the tagged version', () => {
@@ -47,7 +47,6 @@ describe('Windows release policy', () => {
       const guide = 'SuperBioAgent-Quickstart.zh-CN.md'
       const sample = 'rna-lab.sba-model.json'
       put('package.json', JSON.stringify({ version: '0.1.2' }))
-      put('CHANGELOG.md', '# Changes\r\n\r\n## v0.1.2\r\n\r\nThis patch\r\n\r\n## v0.1.1\r\nOld notes')
       put('docs/' + guide, '# SuperBioAgent v0.1.2 使用指南\n' + installer)
       put('tests/fixtures/' + sample, '{}')
       put('release/' + installer, 'fixture')
@@ -59,13 +58,15 @@ describe('Windows release policy', () => {
         (file) => createHash('sha256').update(read(file)).digest('hex') + '  ' + file,
       )
       expect(read('SHA256SUMS.txt')).toBe(expected.join('\n') + '\n')
-      expect(read('release-notes.md')).toContain('This patch')
-      expect(read('release-notes.md')).not.toContain('Old notes')
+      const notes = read('release-notes.md')
+      for (const file of [...files, 'SHA256SUMS.txt']) expect(notes).toContain(file)
+      expect(notes).toContain(createHash('sha256').update('fixture').digest('hex'))
+      expect(notes).not.toContain('another-build.exe')
       put('dist/windows-x64/unexpected.txt', 'do not publish')
       expect(() => prepare(root)).toThrow('Unexpected entry')
-      put('CHANGELOG.md', '## v0.1.1\nStale')
-      expect(() => releaseInfo(root)).toThrow('CHANGELOG')
-      put('docs/' + guide, 'stale')
+      put('docs/' + guide, '# SuperBioAgent v0.1.1 使用指南\n' + installer)
+      expect(() => releaseInfo(root)).toThrow('quickstart')
+      put('docs/' + guide, '# SuperBioAgent v0.1.2 使用指南\nwrong-setup.exe')
       expect(() => releaseInfo(root)).toThrow('quickstart')
     } finally {
       fixture.remove()

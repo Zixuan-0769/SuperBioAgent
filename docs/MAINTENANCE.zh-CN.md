@@ -1,8 +1,8 @@
 # SuperBioAgent 维护手册
 
-[工程约定](../Agent.md) · [用户指南](SuperBioAgent-Quickstart.zh-CN.md) · [任务来源与后端接入](UPSTREAM.zh-CN.md) · [素材与数据来源](ASSETS.zh-CN.md) · [第三方许可](THIRD-PARTY-NOTICES.txt)
+[工程约定](../AGENTS.md) · [用户指南](SuperBioAgent-Quickstart.zh-CN.md) · [任务来源与后端接入](UPSTREAM.zh-CN.md) · [素材与数据来源](ASSETS.zh-CN.md) · [第三方许可](THIRD-PARTY-NOTICES.txt)
 
-README 面向生信用户，保留主要用途、官网下载入口和团队信息。首次操作放在应用内的[使用指南](../src/renderer/src/features/help/Guide.tsx)。网站和发布操作在此维护，版本与目录审批以 [Agent.md](../Agent.md) 为准。
+README 面向生信用户，保留主要用途、官网下载入口和团队信息。首次操作放在应用内的[使用指南](../src/renderer/src/features/help/Guide.tsx)。网站和发布操作在此维护，版本与目录审批以 [AGENTS.md](../AGENTS.md) 为准。
 
 ## 桌面开发
 
@@ -47,8 +47,8 @@ Windows 用户数据位于 `%APPDATA%\SuperBioAgent`。除受保护的密钥外�
 
 ## 发布与重试
 
-1. 更新 `package.json`、关于页、[使用指南](SuperBioAgent-Quickstart.zh-CN.md)和[更新日志](../CHANGELOG.md)。第一条日志标题使用 `## v0.1.x` 或对应的版本链接。README 的下载入口指向官网，无需逐版修改。合入主线后确认 [CI](../.github/workflows/ci.yml) 通过。
+1. 更新 `package.json`、关于页和[使用指南](SuperBioAgent-Quickstart.zh-CN.md)，核对版本号和安装包文件名。README 的下载入口指向官网，无需逐版修改。合入主线后确认 [CI](../.github/workflows/ci.yml) 通过。
 2. 从 `main` 手动运行 [Windows 发布](https://github.com/intellistream/SuperBioAgent/actions/workflows/release.yml)可演练打包。用 `windows-x64` 工件验证安装和升级。演练不会创建标签或发布正式版。
-3. 获准正式发布后，从已验证的主线提交创建并单独推送下一修订版标签。[发布工作流](../.github/workflows/release.yml)核对历史、版本和附件，发布后回下载比对。完成后自动触发 `main` 的官网部署并等待验收。
-4. [官网工作流](../.github/workflows/pages.yml)也会在网站文件合入 `main` 时运行。按[官网同步规则](../Agent.md#官网发布信息同步)复核正式版本、安装包地址、大小和 SHA-256。分别检查 Windows 和 Pages 的运行摘要。
+3. 获准正式发布后，从已验证的主线提交创建并单独推送下一修订版标签。[发布工作流](../.github/workflows/release.yml)核对历史、版本和附件，自动生成安装说明与 SHA-256。GitHub 根据上一正式标签和新标签生成变更说明。没有合入的 PR 时，变更部分可能只有版本对比链接。工作流在发布后回下载比对，随后自动触发 `main` 的官网部署并等待验收。历史版本见 [Releases](https://github.com/intellistream/SuperBioAgent/releases)。
+4. [官网工作流](../.github/workflows/pages.yml)也会在网站文件合入 `main` 时运行。按[官网同步规则](../AGENTS.md#官网发布信息同步)复核正式版本、安装包地址、大小和 SHA-256。分别检查 Windows 和 Pages 的运行摘要。
 5. 如果正式版已经发布而官网同步失败，先检查日志和[校验脚本](../scripts/site-release.mjs)。排除问题后，仅从 [Pages 工作流](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml)选择 `main` 运行 **Run workflow**。`expected_tag` 可填入预期版本，留空则校验最新正式版。不要重打标签、覆盖附件或重发 Windows 安装包。

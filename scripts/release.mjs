@@ -32,17 +32,11 @@ export function releaseInfo(base) {
   if (!quickstart.startsWith('# SuperBioAgent ' + tag + ' ') || !quickstart.includes(installer)) {
     throw new Error('Update the version and installer name in the quickstart guide')
   }
-  const section = read('CHANGELOG.md').split(/^## /m)[1]
-  const heading = section?.split('\n')[0]
-  const changes = section?.slice(heading.length).trim()
-  if (!changes || (heading !== tag && !heading.startsWith('[' + tag + ']('))) {
-    throw new Error('The first CHANGELOG.md entry must document ' + tag)
-  }
-  return { version, tag, installer, changes }
+  return { version, tag, installer }
 }
 
 export function prepare(base) {
-  const { installer, changes } = releaseInfo(base)
+  const { installer } = releaseInfo(base)
   const output = join(base, 'dist', 'windows-x64')
   const files = [
     ['release', installer],
@@ -70,7 +64,6 @@ export function prepare(base) {
     '在下方 Assets 下载 **' + installer + '**。升级前请先退出正在运行的旧版。',
     '安装包 SHA-256 为 `' + hash + '`。各附件的校验值见 `SHA256SUMS.txt`。',
     '使用指南见 `' + guide + '`，模型描述示例见 `' + example + '`。',
-    changes,
   ]
   writeFileSync(join(output, 'release-notes.md'), notes.join('\n\n') + '\n')
 }
