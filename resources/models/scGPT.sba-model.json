@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "scGPT",
+  "version": "1.0",
+  "profile": "scGPT",
+  "modality": "单细胞",
+  "tasks": ["cell", "benchmark"],
+  "parameters": {
+    "batch": 8
+  }
+}

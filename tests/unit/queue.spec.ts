@@ -1,7 +1,8 @@
+import legacy from '../fixtures/workspace-v1.json'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Queue, type SavedWorkspace } from '../../src/main/queue'
-import { preset } from '../../src/shared/samples'
-import { defaults } from '../../src/shared/contracts'
+import { Queue, type SavedWorkspace } from '../../src/main/services/queue'
+import { preset } from '../../src/shared/tasks/samples'
+import { defaults } from '../../src/shared/contracts/tasks'
 
 function create() {
   let saved: SavedWorkspace | undefined
@@ -107,4 +108,35 @@ describe('desktop queue', () => {
     expect(() => q.submit({ kind: 'unexpected' })).toThrow()
     expect(() => q.configure({ bad: true })).toThrow()
   })
+})
+
+it('restores a v0.1.0 workspace without a file reference or progress fields', () => {
+  const { q } = create()
+  q.restore(legacy)
+  const snap = q.snapshot()
+  expect(snap.diskWarning).toBe('')
+  expect(snap.settings).toEqual(legacy.settings)
+  expect(snap.jobs).toEqual(legacy.jobs)
+  expect(q.result(legacy.jobs[0].id).kind).toBe('embedding')
+})
+it('emits monotonically increasing progress with all four steps', async () => {
+  vi.useFakeTimers()
+  const updates: { id: string; step: number; progress: number }[] = []
+  const q = new Queue(
+    'test',
+    () => {},
+    () => {},
+    undefined,
+    (value) => updates.push(value),
+  )
+  try {
+    const id = q.submit(preset('embedding'))
+    await vi.runAllTimersAsync()
+    expect(updates.every((u, i) => u.id === id && (!i || updates[i - 1].progress <= u.progress))).toBe(true)
+    expect([...new Set(updates.map((u) => u.step))]).toEqual([0, 1, 2, 3])
+    expect(q.find(id)).toMatchObject({ progress: 100, step: 3, status: 'done' })
+  } finally {
+    q.close()
+    vi.useRealTimers()
+  }
 })

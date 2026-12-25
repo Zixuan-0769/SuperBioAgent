@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const list = [
+  'marked',
+  'highlight.js',
   'react',
   'react-dom',
   'scheduler',

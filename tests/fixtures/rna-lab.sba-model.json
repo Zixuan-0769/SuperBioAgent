@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "RNA 工作集",
+  "version": "1.2",
+  "profile": "RNA-FM",
+  "modality": "RNA",
+  "tasks": ["embedding"],
+  "parameters": {
+    "pooling": "token"
+  }
+}

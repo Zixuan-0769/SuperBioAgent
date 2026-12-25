@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { cleanInput, modelOptions, requestSchema, tasks, type Job } from '../../src/shared/contracts'
-import { preset } from '../../src/shared/samples'
-import { simulate } from '../../src/main/simulator'
-import { serialize } from '../../src/main/export'
-import catalog from '../../src/renderer/src/data/catalog.json'
-import traces from '../../src/renderer/src/data/structures.json'
-import { structure } from '../../src/renderer/src/charts/geometry'
+import { cleanInput, modelOptions, requestSchema, tasks, type Job } from '../../src/shared/contracts/tasks'
+import { preset } from '../../src/shared/tasks/samples'
+import { simulate } from '../../src/main/providers/simulator'
+import { serialize } from '../../src/main/services/export'
+import catalog from '../../src/renderer/src/features/models/catalog.json'
+import traces from '../../src/renderer/src/tasks/fold/structures.json'
+import { structure } from '../../src/renderer/src/shared/charts/geometry'
 
 describe('offline demo fixtures', () => {
   for (const kind of tasks)

@@ -40,4 +40,7 @@ assert.equal(models.flatMap((m) => m.tasks).length, 157)
 assert.equal(audit.length, 19)
 assert.equal(audit.flatMap((m) => m.tasks).length, 74)
 assert.equal(audit.flatMap((m) => m.tasks).filter((t) => t.status === 'accepted_declared_cases').length, 56)
-writeFileSync('src/renderer/src/data/catalog.json', JSON.stringify({ models, audit }, null, 2) + '\n')
+writeFileSync(
+  'src/renderer/src/features/models/catalog.json',
+  JSON.stringify({ models, audit }, null, 2) + '\n',
+)

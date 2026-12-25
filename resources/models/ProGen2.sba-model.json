@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "ProGen2",
+  "version": "1.0",
+  "profile": "ProGen2",
+  "modality": "蛋白质",
+  "tasks": ["generation", "scoring", "benchmark"],
+  "parameters": {
+    "batch": 8
+  }
+}

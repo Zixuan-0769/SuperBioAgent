@@ -1,0 +1,347 @@
+.output {
+  container-name: output;
+  container-type: inline-size;
+}
+.waiting {
+  background: radial-gradient(
+    ellipse 65% 45% at 50% 39%,
+    color-mix(in srgb, var(--accent-quiet) 76%, transparent),
+    transparent
+  );
+  border-radius: 0 0 var(--radius) var(--radius);
+  position: relative;
+  isolation: isolate;
+}
+.waiting:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: radial-gradient(ellipse 65% 35% at 50% 37%, black, transparent);
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 18%, transparent) 1px,
+      transparent 1.1px
+    )
+    center/16px 16px;
+}
+.flow-art {
+  box-shadow:
+    inset 0 1px 5px #fff2,
+    0 12px 36px color-mix(in srgb, var(--primary) 9%, transparent);
+  background: var(--surface);
+}
+.flow-art:before {
+  border-color: color-mix(in srgb, var(--primary) 13%, transparent);
+}
+.flow-map {
+  --size: 40px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 548px);
+  margin: 32px auto 2px;
+}
+.flow-stage {
+  display: flex;
+  position: relative;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted);
+}
+.flow-stage strong {
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.flow-stage small {
+  font-size: 11.5px;
+  margin-top: -4px;
+  color: inherit;
+}
+.flow-node {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 14px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, var(--surface), var(--inset));
+  box-shadow: var(--shadow);
+  transition:
+    background-color 0.28s ease,
+    color 0.2s;
+}
+.flow-edge {
+  height: 2px;
+  color: var(--border);
+  background: var(--line);
+  position: absolute;
+  top: calc(var(--size) / 2 - 1px);
+  left: calc(50% + var(--size) / 2 + 5px);
+  width: calc(100% - var(--size) - 10px);
+  border-radius: 4px;
+}
+.flow-edge > svg {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  stroke-width: 2.7px;
+}
+.flow-edge i {
+  display: block;
+  height: 2px;
+  transition: width 0.22s ease;
+  background: var(--primary);
+  border-radius: 4px;
+}
+.flow-stage.complete,
+.flow-stage.complete .flow-edge {
+  color: var(--positive);
+}
+.flow-stage.complete .flow-edge i {
+  background: var(--positive);
+}
+.flow-stage.running,
+.flow-stage.running strong {
+  color: var(--accent);
+}
+.flow-stage.queued {
+  color: var(--gold);
+}
+.flow-stage.failed {
+  color: var(--negative);
+}
+.flow-stage:not(.future) .flow-node {
+  background: var(--accent-quiet);
+  border-color: transparent;
+  color: inherit;
+}
+.flow-stage.complete .flow-node {
+  background: var(--positive-bg);
+}
+.flow-stage.running .flow-node {
+  background: var(--primary);
+  color: white;
+  animation: pulse 1.6s infinite ease-out;
+}
+.flow-stage.failed .flow-node {
+  background: var(--negative-bg);
+}
+.flow-stage.queued .flow-node {
+  background: var(--gold-bg);
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 11px transparent;
+  }
+}
+.flow-map.compact {
+  --size: 18px;
+  margin: 17px auto 0;
+  width: min(calc(100% - 22px), 520px);
+  animation: enter 0.3s;
+}
+.flow-map.compact .flow-node {
+  border-radius: 50%;
+}
+.flow-map.compact .flow-node svg {
+  stroke-width: 2.7;
+}
+.flow-map.compact .flow-stage {
+  gap: 4px;
+}
+.flow-map.compact strong {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.flow-map.compact .flow-edge,
+.flow-map.compact .flow-edge i {
+  height: 1.5px;
+  color: var(--positive);
+  opacity: 0.68;
+}
+.flow-map.compact .flow-edge svg {
+  display: none;
+}
+.stopped .flow-map,
+.trace .flow-map {
+  margin: 15px auto;
+}
+.chart-body > .flow-map {
+  margin: 3px auto 18px;
+}
+.flow-map.compact + .chart-body {
+  padding-top: 17px;
+}
+.progress-box .link {
+  margin-top: 24px;
+}
+.model-links button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.job-row .job-model {
+  display: block;
+}
+.filters {
+  flex-wrap: wrap;
+}
+@container output (max-width:440px) {
+  .flow-map {
+    --size: 34px;
+  }
+  .flow-map.compact {
+    --size: 17px;
+  }
+  .flow-stage strong,
+  .flow-map.compact strong {
+    font-size: 11.5px;
+  }
+  .flow-stage small {
+    font-size: 11px;
+  }
+  .flow-node {
+    border-radius: 11px;
+  }
+  .progress-box,
+  .waiting,
+  .stopped {
+    padding-inline: 9px;
+  }
+  .result-footer {
+    gap: 7px;
+  }
+  .result-footer > span:first-child {
+    max-width: 39%;
+  }
+  .result-footer .mono {
+    font-size: 11px;
+  }
+  .flow-art {
+    width: 120px;
+    height: 120px;
+  }
+  .progress-dial {
+    width: 120px;
+    height: 120px;
+  }
+}
+@container (max-width: 850px) {
+  .filters {
+    gap: 2px;
+  }
+  .filters button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .content {
+    --gap: 20px;
+  }
+}
+@container (max-width: 700px) {
+  .content {
+    --gap: 15px;
+  }
+  .split-view {
+    display: flex;
+    flex-direction: column;
+  }
+  .model-links,
+  .task-tiles.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .job-open {
+    grid-template-columns: 20px minmax(82px, 1fr) minmax(65px, 0.78fr) 70px 14px;
+  }
+  .job-open .job-time {
+    display: none;
+  }
+  .theme-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .catalog-rows > button,
+  .catalog-header {
+    grid-template-columns: minmax(125px, 1fr) 86px 58px 68px 16px;
+  }
+  .catalog-rows strong {
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+@media (max-height: 770px) {
+  .flow-art {
+    width: 125px;
+    height: 125px;
+  }
+  .flow-map:not(.compact) {
+    margin-top: 24px;
+  }
+  .flow-map.compact {
+    margin-top: 10px;
+  }
+  .flow-map.compact + .chart-body {
+    padding-top: 11px;
+  }
+  .waiting,
+  .progress-box {
+    padding-block: 19px;
+  }
+}
+@media (max-height: 710px) {
+  .composer:has(.model-file) fieldset {
+    gap: 10px;
+  }
+  .hint {
+    font-size: 11.5px;
+  }
+  .composer .model-file {
+    display: flex;
+    align-items: center;
+  }
+  .composer .model-file .file-data {
+    min-width: 0;
+    flex: 1;
+    padding: 9px;
+  }
+  .composer .model-file .file-open {
+    width: auto;
+    padding: 8px 9px;
+    border: 0;
+  }
+  .composer .model-file .file-open span,
+  .composer .model-file .file-data > svg {
+    display: none;
+  }
+  .composer .sequence textarea {
+    height: 74px;
+  }
+  .composer .sequence textarea.short {
+    height: 52px;
+    min-height: 48px;
+  }
+}
+
+.flow-art .task-art {
+  border-radius: 50%;
+}
+@media (max-height: 710px) {
+  .ai-settings .ai-heading {
+    padding-top: 9px;
+  }
+  .profile-form {
+    padding-top: 0;
+  }
+  .ai-settings .profile-form fieldset {
+    row-gap: 12px;
+  }
+  .ai-settings .settings-actions {
+    padding-block: 13px;
+  }
+}

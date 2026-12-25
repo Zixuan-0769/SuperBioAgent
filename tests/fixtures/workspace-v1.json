@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "settings": {
+    "theme": "iris",
+    "speed": "fast",
+    "persist": true,
+    "reduceMotion": true,
+    "layout": "list",
+    "collapsed": false
+  },
+  "jobs": [
+    {
+      "id": "6cdc9a72-faef-4282-ad42-9abc29c12d39",
+      "request": {
+        "kind": "embedding",
+        "model": "ESM-2",
+        "input": "ACDEFG",
+        "pooling": "mean"
+      },
+      "created": 1758000000000,
+      "started": 1758000000000,
+      "ended": 1758000003000,
+      "duration": 3000,
+      "status": "done",
+      "fail": false
+    }
+  ]
+}

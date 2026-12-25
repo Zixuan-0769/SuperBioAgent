@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "ProtT5 encoder",
+  "version": "1.0",
+  "profile": "ProtT5 encoder",
+  "modality": "蛋白质",
+  "tasks": ["embedding"],
+  "parameters": {
+    "pooling": "mean"
+  }
+}

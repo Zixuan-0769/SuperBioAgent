@@ -1,0 +1,339 @@
+.credits,
+.members > div,
+.profile-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.about-page {
+  display: flex;
+  gap: 19px;
+  flex-direction: column;
+  padding-top: 12px;
+}
+.about-brand {
+  padding: 32px;
+  background: linear-gradient(112deg, var(--surface) 26%, var(--accent-quiet));
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.about-brand,
+.credits button,
+.members h2,
+.members button,
+.ai-heading,
+.settings-actions,
+.service-actions,
+.profile-tabs,
+.profile-feedback,
+.key-field > div,
+.profile-form small {
+  display: flex;
+  align-items: center;
+}
+.about-brand {
+  gap: 24px;
+}
+.about-brand > div,
+.credits button > span:nth-child(2) {
+  flex: 1;
+}
+.about-brand p {
+  font-size: 14px;
+  margin-block: 5px;
+}
+.about-brand span,
+.credits small,
+.credits-note p,
+.profile-form small,
+.settings-actions small {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.about-brand > img {
+  width: 83px;
+  height: 83px;
+  filter: drop-shadow(0 6px 15px color-mix(in srgb, var(--accent) 17%, transparent));
+}
+.credits button {
+  text-align: left;
+  padding: 22px;
+  gap: 14px;
+}
+.credits span > * {
+  display: block;
+}
+.credits strong {
+  font-size: 16px;
+  margin-top: 3px;
+}
+.credits button > svg,
+.members button > svg {
+  color: var(--quiet);
+}
+.credit-icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+}
+.credits button:last-child .credit-icon {
+  color: #8662eb;
+  background: color-mix(in srgb, #a174ff 16%, var(--surface));
+}
+.credits button:hover,
+.members button:hover {
+  box-shadow: var(--lift);
+  background: var(--inset);
+  color: var(--accent);
+}
+.members,
+.credits-note {
+  padding: 23px 26px;
+}
+.members > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 17px;
+  gap: 10px;
+}
+.members h2 {
+  font-size: 16px;
+  gap: 8px;
+}
+.members button {
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  background: var(--inset);
+  padding: 12px;
+  text-align: left;
+  border-radius: 12px;
+}
+.members strong {
+  font-size: 13px;
+  font-weight: 550;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.monogram {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 14px;
+  font-weight: 640;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sw) 62%, white), var(--sw));
+  color: white;
+}
+.m0 {
+  --sw: #3475e4;
+}
+.m1 {
+  --sw: #8559d9;
+}
+.m2 {
+  --sw: #0a987d;
+}
+.m3 {
+  --sw: #c75c79;
+}
+.m4 {
+  --sw: #bb6608;
+}
+.m5 {
+  --sw: #427ca3;
+}
+.credits-note h3 {
+  font-size: 14px;
+}
+.credits-note p {
+  margin-top: 9px;
+  line-height: 1.8;
+  user-select: text;
+  color: var(--secondary);
+}
+.settings-note {
+  color: var(--secondary);
+  background: var(--inset);
+  border: 1px solid var(--hair);
+  padding: 12px 15px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  border-radius: 11px;
+  margin: 18px 0;
+}
+.settings-note + .pref-row {
+  border-top: 0;
+}
+.ai-settings .preferences {
+  padding-bottom: 1px;
+}
+.ai-heading,
+.service-actions,
+.settings-actions {
+  gap: 12px;
+  justify-content: space-between;
+}
+.ai-heading {
+  padding: 20px 0 12px;
+}
+.ai-heading h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.profile-tabs {
+  gap: 9px;
+  margin-bottom: 15px;
+  overflow: auto;
+  padding: 2px;
+}
+.profile-tabs button {
+  max-width: 225px;
+  display: block;
+  background: var(--inset);
+  border-radius: 9px;
+  padding: 7px 13px;
+  flex-shrink: 0;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.profile-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-quiet);
+  font-weight: 600;
+}
+.profile-form {
+  padding-top: 7px;
+}
+.profile-form fieldset {
+  min-inline-size: 0;
+  gap: 16px 19px;
+}
+.profile-form label,
+.profile-form .key-field {
+  font-size: 13px;
+  color: var(--secondary);
+  font-weight: 530;
+}
+.profile-form label {
+  display: block;
+}
+.profile-form input:not([type='checkbox']),
+.key-field > div {
+  background: var(--inset);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 440;
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  min-width: 0;
+  padding: 10px 12px;
+  margin-top: 6px;
+  outline: none;
+  user-select: text;
+}
+.profile-form input:not([type='checkbox']):focus,
+.key-field > div:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.profile-form .key-field > div {
+  display: flex;
+  padding: 5px 8px 5px 13px;
+  gap: 10px;
+  color: var(--muted);
+}
+.profile-form .key-field > div input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex: 1;
+  box-shadow: none;
+  background: transparent;
+}
+.profile-form .full {
+  grid-column: 1/-1;
+}
+.profile-form small,
+.profile-form .clear-key {
+  margin-top: 7px;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 410;
+  display: flex;
+  align-items: center;
+}
+.profile-form .clear-key input {
+  accent-color: var(--primary);
+}
+.settings-actions {
+  padding: 19px 0 22px;
+  justify-content: end;
+}
+.settings-actions small {
+  margin: 0 auto 0 0;
+}
+.service-actions {
+  padding: 11px 0 15px;
+  border-top: 1px solid var(--hair);
+}
+.remove-profile {
+  color: var(--negative);
+}
+.profile-feedback {
+  font-size: 13px;
+  margin-top: 17px;
+  gap: 6px;
+}
+@container (max-width:800px) {
+  .members > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .about-brand {
+    padding: 24px;
+    gap: 15px;
+  }
+  .about-brand > img {
+    width: 65px;
+    height: 65px;
+  }
+  .credits button {
+    padding: 17px;
+    gap: 12px;
+  }
+  .pref-row {
+    flex-wrap: wrap;
+  }
+  .settings-actions small {
+    max-width: 45%;
+  }
+}
+@container (max-width:600px) {
+  .credits,
+  .members > div,
+  .profile-form fieldset {
+    grid-template-columns: 1fr;
+  }
+  .profile-form .settings-actions {
+    flex-wrap: wrap;
+  }
+  .settings-actions small {
+    max-width: 100%;
+  }
+  .about-brand,
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .page-heading h1 {
+    white-space: nowrap;
+  }
+}

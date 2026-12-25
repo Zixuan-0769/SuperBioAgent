@@ -1,4 +1,5 @@
-src/renderer/src/data/*.json
+src/renderer/src/features/models/catalog.json
+src/renderer/src/tasks/fold/structures.json
 release
 out
 node_modules

@@ -1,0 +1,12 @@
+{
+  "schema": "sba-model/1",
+  "name": "RNA-FM",
+  "version": "1.0",
+  "profile": "RNA-FM",
+  "modality": "RNA",
+  "tasks": ["embedding", "mask", "contact"],
+  "parameters": {
+    "pooling": "mean",
+    "top": 4
+  }
+}

@@ -1,8 +1,8 @@
 {
   "name": "superbioagent",
   "productName": "SuperBioAgent",
-  "version": "0.1.0",
-  "description": "离线生物信息学推理演示工作台",
+  "version": "0.1.1",
+  "description": "生物信息学分析工作台",
   "author": "intellistream",
   "private": true,
   "main": "./out/main/index.js",
@@ -20,8 +20,9 @@
     "pack:win": "electron-builder --win nsis --x64 --publish never",
     "dist:win": "pnpm build && pnpm pack:win",
     "assets": "node scripts/icon.mjs && node scripts/notices.mjs",
-    "format": "prettier --write src scripts tests *.ts *.yml",
-    "check": "pnpm typecheck && pnpm test && prettier --check src scripts tests *.ts *.yml"
+    "format": "prettier --write src resources scripts tests *.ts *.yml",
+    "check": "pnpm check:structure && pnpm typecheck && pnpm test && prettier --check src resources scripts tests *.ts *.yml",
+    "check:structure": "node scripts/check-structure.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -35,7 +36,9 @@
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
+    "highlight.js": "11.13.0",
     "lucide-react": "1.96.0",
+    "marked": "18.4.4",
     "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

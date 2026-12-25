@@ -1,0 +1,13 @@
+{
+  "schema": "sba-model/1",
+  "name": "NT v2",
+  "version": "1.0",
+  "profile": "NT v2",
+  "modality": "DNA",
+  "tasks": ["embedding", "mask", "benchmark"],
+  "parameters": {
+    "pooling": "mean",
+    "top": 4,
+    "batch": 8
+  }
+}

@@ -1,53 +1,20 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen, session } from 'electron'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
-import { extname, join, resolve, sep } from 'node:path'
-import { z } from 'zod'
-import { events } from '../shared/events'
-import type { Theme } from '../shared/contracts'
-import { Queue } from './queue'
-import { serialize } from './export'
-
+import { app, BrowserWindow, Menu, nativeTheme, protocol, screen } from 'electron'
+import { join } from 'node:path'
+import { events } from '../shared/contracts/events'
+import type { Theme } from '../shared/contracts/tasks'
+import { Queue } from './services/queue'
+import { ModelStore } from './services/models'
+import { ChatService } from './services/chat'
+import { windowsKeyring } from './storage/secrets'
+import { registerAssets, devURL, homeURL } from './app/protocol'
+import { readJson, writeJson } from './storage/json'
+import { connect } from './ipc/routes'
 app.setName('SuperBioAgent')
 app.setAppUserModelId('org.intellistream.superbioagent')
 protocol.registerSchemesAsPrivileged([
   { scheme: 'sba', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
 app.commandLine.appendSwitch('disable-background-networking')
-const devURL = !app.isPackaged && process.env.ELECTRON_RENDERER_URL
-const homeURL = 'sba://desktop/index.html'
-const assets = resolve(__dirname, '../renderer')
-const mime: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-  '.webp': 'image/webp',
-}
-const policy =
-  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-function registerAssets() {
-  protocol.handle('sba', async (request) => {
-    try {
-      const url = new URL(request.url)
-      const file = resolve(assets, '.' + decodeURIComponent(url.pathname))
-      const type = mime[extname(file)]
-      if (request.method !== 'GET' || url.host !== 'desktop' || !file.startsWith(assets + sep) || !type)
-        return new Response(null, { status: 403 })
-      return new Response(new Uint8Array(await readFile(file)), {
-        headers: {
-          'Content-Type': type,
-          'Content-Security-Policy': policy,
-          'X-Content-Type-Options': 'nosniff',
-        },
-      })
-    } catch {
-      return new Response(null, { status: 404 })
-    }
-  })
-}
 
 let win: BrowserWindow | null = null
 let queue: Queue
@@ -68,28 +35,30 @@ function start() {
       }
       win.webContents.send(events.changed, state)
     },
-    (data) => {
-      const tmp = filename + '.tmp'
-      writeFileSync(tmp, JSON.stringify(data), { encoding: 'utf8', flush: true })
-      renameSync(tmp, filename)
+
+    (data) => writeJson(filename, data),
+    undefined,
+    (update) => {
+      if (win && !win.isDestroyed()) win.webContents.send(events.progress, update)
     },
   )
-  if (existsSync(filename)) {
-    try {
-      queue.restore(JSON.parse(readFileSync(filename, 'utf8')))
-    } catch {
-      queue.restore({})
-    }
-  }
+  queue.restore(readJson(filename))
+  const modelPath = app.isPackaged
+    ? join(process.resourcesPath, 'models')
+    : join(app.getAppPath(), 'resources', 'models')
+  const models = new ModelStore(modelPath, join(app.getPath('userData'), 'models-v1.json'))
+  const chat = new ChatService(
+    app.getPath('userData'),
+    windowsKeyring,
+    (state) => {
+      if (win && !win.isDestroyed()) win.webContents.send(events.chatChanged, state)
+    },
+    undefined,
+    (update) => {
+      if (win && !win.isDestroyed()) win.webContents.send(events.chatProgress, update)
+    },
+  )
   registerAssets()
-  const sess = session.defaultSession
-  sess.setPermissionRequestHandler((_wc, _permission, cb) => cb(false))
-  sess.setPermissionCheckHandler(() => false)
-  if (!devURL)
-    sess.webRequest.onBeforeRequest(
-      { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'file://*/*'] },
-      (_d, cb) => cb({ cancel: true }),
-    )
   Menu.setApplicationMenu(null)
   const background = app.commandLine.hasSwitch('sba-background-test')
   const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
@@ -131,43 +100,8 @@ function start() {
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   window.webContents.on('will-attach-webview', (event) => event.preventDefault())
-  const handle = (channel: string, listener: (...args: unknown[]) => unknown) => {
-    ipcMain.handle(channel, (event, ...args) => {
-      const frame = event.senderFrame
-      if (
-        !frame ||
-        event.sender !== window.webContents ||
-        frame !== window.webContents.mainFrame ||
-        (devURL ? new URL(frame.url).origin !== new URL(devURL).origin : frame.url !== homeURL)
-      ) {
-        throw new Error('无法识别请求来源')
-      }
-      return listener(...args)
-    })
-  }
-  const id = z.uuid()
-  handle(events.read, () => queue.snapshot())
-  handle(events.submit, (request) => queue.submit(request))
-  handle(events.cancel, (value) => queue.cancel(id.parse(value)))
-  handle(events.remove, (value) => queue.remove(id.parse(value)))
-  handle(events.clear, () => queue.clear())
-  handle(events.result, (value) => queue.result(id.parse(value)))
-  handle(events.configure, (patch) => queue.configure(patch))
-  handle(events.simulateFailure, (v) => queue.simulateFailure(v))
-  handle(events.save, async (value, f) => {
-    const job = queue.find(id.parse(value))
-    const format = z.enum(['json', 'csv']).parse(f)
-    const result = queue.result(job.id)
-    const filename = 'SuperBioAgent-demo-' + job.request.kind + '-' + job.id.slice(0, 8) + '.' + format
-    const choice = await dialog.showSaveDialog(window, {
-      title: '导出离线演示结果',
-      defaultPath: filename,
-      filters: [{ name: format.toUpperCase(), extensions: [format] }],
-    })
-    if (choice.canceled || !choice.filePath) return false
-    await writeFile(choice.filePath, serialize(job, result, format), 'utf8')
-    return true
-  })
+
+  connect(window, homeURL, devURL, queue, models, chat)
   nativeTheme.on('updated', () => {
     if (win && !win.isDestroyed()) win.setTitleBarOverlay(appearance(queue.snapshot().settings.theme))
   })
@@ -177,6 +111,7 @@ function start() {
   window.on('closed', () => {
     win = null
     queue.close()
+    chat.close()
   })
   void window.loadURL(devURL || homeURL)
 }

@@ -1,0 +1,13 @@
+{
+  "schema": "sba-model/1",
+  "name": "ESM-2",
+  "version": "1.0",
+  "profile": "ESM-2",
+  "modality": "蛋白质",
+  "tasks": ["embedding", "mask", "contact", "benchmark"],
+  "parameters": {
+    "pooling": "mean",
+    "top": 4,
+    "batch": 8
+  }
+}

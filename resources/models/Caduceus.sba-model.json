@@ -1,0 +1,12 @@
+{
+  "schema": "sba-model/1",
+  "name": "Caduceus",
+  "version": "1.0",
+  "profile": "Caduceus",
+  "modality": "DNA",
+  "tasks": ["embedding", "mask"],
+  "parameters": {
+    "pooling": "mean",
+    "top": 4
+  }
+}

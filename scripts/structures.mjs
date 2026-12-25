@@ -34,4 +34,4 @@ for (const code of ['1UBQ', '1EMA']) {
   assert.ok(trace.every((r) => r.xyz.every(Number.isFinite)))
   models[code] = trace
 }
-writeFileSync('src/renderer/src/data/structures.json', JSON.stringify(models) + '\n')
+writeFileSync('src/renderer/src/tasks/fold/structures.json', JSON.stringify(models) + '\n')

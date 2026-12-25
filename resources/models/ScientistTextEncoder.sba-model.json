@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "ScientistTextEncoder",
+  "version": "1.0",
+  "profile": "ScientistTextEncoder",
+  "modality": "文本",
+  "tasks": ["embedding"],
+  "parameters": {
+    "pooling": "mean"
+  }
+}

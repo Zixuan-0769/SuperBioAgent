@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "HyenaDNA",
+  "version": "1.0",
+  "profile": "HyenaDNA",
+  "modality": "DNA",
+  "tasks": ["embedding", "generation", "scoring"],
+  "parameters": {
+    "pooling": "mean"
+  }
+}

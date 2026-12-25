@@ -1,0 +1,8 @@
+{
+  "schema": "sba-model/1",
+  "name": "Geneformer",
+  "version": "1.0",
+  "profile": "Geneformer",
+  "modality": "单细胞",
+  "tasks": ["cell"]
+}

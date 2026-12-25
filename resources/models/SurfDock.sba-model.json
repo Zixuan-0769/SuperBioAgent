@@ -1,0 +1,8 @@
+{
+  "schema": "sba-model/1",
+  "name": "SurfDock",
+  "version": "1.0",
+  "profile": "SurfDock",
+  "modality": "分子",
+  "tasks": ["dock"]
+}

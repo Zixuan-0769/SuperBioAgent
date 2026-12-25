@@ -1,5 +1,7 @@
+import { loopback } from './loopback'
+import { randomUUID } from 'node:crypto'
 import { test, expect, _electron as electron, type ElectronApplication, type Page } from '@playwright/test'
-import { readFile, mkdir } from 'node:fs/promises'
+import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -68,7 +70,7 @@ const quick = async () => {
   await expect(btn('约 3 秒')).toHaveAttribute('aria-pressed', 'true')
 }
 const submit = async () => {
-  await page.getByRole('button', { name: /运行任务/ }).click()
+  await page.getByRole('button', { name: /开始分析/ }).click()
   await expect(page.locator('.task-heading .status')).toHaveText(/运行中|排队中/)
 }
 const done = async () => {
@@ -77,12 +79,19 @@ const done = async () => {
 }
 test('all nine task outputs and both playback modes render without network', async () => {
   await quick()
+  const files = await page.evaluate(() => window.superBio.models.list())
+  expect(files.items).toHaveLength(16)
+  expect(files.items.every((m) => m.status === 'ready' && m.origin === 'bundled' && m.bytes > 0)).toBe(true)
   for (const name of pages) {
     await nav(name)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+    await expect(page.locator('.flow-stage')).toHaveCount(4)
+    await expect(page.locator('.model-file')).toBeVisible()
+    await expect(page.locator('main')).not.toContainText(/演示模型|离线模拟|结果预览/)
     await submit()
     if (name === '序列生成') await expect(page.locator('.live-tape b')).not.toBeEmpty()
     await done()
+    await expect(page.locator('.flow-map.compact .flow-stage.complete')).toHaveCount(4)
     if (name === '蛋白质折叠') {
       const scene = page.locator('.scene canvas')
       await expect(scene).toBeVisible()
@@ -128,11 +137,11 @@ test('file import, bad input, keyboard submit, real JSON and CSV writes', async 
   await nav('序列表征')
   await page.getByLabel('输入序列', { exact: true }).fill('1234')
   await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByRole('button', { name: /运行任务/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /开始分析/ })).toBeDisabled()
   await page
     .locator('input[type=file]')
-    .setInputFiles({ name: 'demo.fasta', mimeType: 'text/plain', buffer: Buffer.from('>demo\nACDEFG') })
-  await expect(page.locator('textarea')).toHaveValue('>demo\nACDEFG')
+    .setInputFiles({ name: 'demo.fasta', mimeType: 'text/plain', buffer: Buffer.from('>demo\nACGUCA') })
+  await expect(page.locator('.composer textarea')).toHaveValue('>demo\nACGUCA')
   await btn('逐位置向量').click()
   await page.keyboard.press('Control+Enter')
   await done()
@@ -225,16 +234,16 @@ test('search, all themes, collapsed navigation, model catalog and small screens'
   await btn('查看 RNA-FM').click()
   await expect(page.getByRole('dialog')).toContainText('声明用例已验收')
   await page.getByRole('dialog').getByRole('button', { name: '序列表征' }).click()
-  await expect(page.getByLabel('演示模型')).toHaveValue('RNA-FM')
-  await nav('演示指南')
+  await expect(page.locator('.model-field .file-data strong')).toHaveText('RNA-FM')
+  await nav('使用指南')
   await btn('打开文本示例').click()
-  await expect(page.getByLabel('演示模型')).toHaveValue('ScientistTextEncoder')
+  await expect(page.locator('.model-field .file-data strong')).toHaveText('ScientistTextEncoder')
 })
 test('interrupted task and settings survive restart, opt-out purges local history', async () => {
   await quick()
   await nav('工作台')
-  await btn('下一个示例').click()
-  await btn('运行示例').click()
+  await btn('下一个推荐').click()
+  await btn('快速开始').click()
   await done()
   await nav('单细胞表征')
   await submit()
@@ -275,7 +284,7 @@ test('presentation key, immediate cancel and data-independent retry', async () =
     .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isFullScreen()))
     .toBe(false)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].hide())
-  await btn('运行示例').click()
+  await btn('快速开始').click()
   await expect(page.locator('.progress-box')).toBeVisible()
   await btn('取消任务').click()
   await expect(page.locator('.status.canceled')).toBeVisible()
@@ -283,4 +292,295 @@ test('presentation key, immediate cancel and data-independent retry', async () =
   await btn('编辑并新建').click()
   await expect(page.locator('.composer fieldset')).toBeEnabled()
   await expect(page.locator('.scene')).toHaveCount(0)
+})
+
+const chooseFile = async (path: string) => {
+  await app.evaluate(({ dialog }, file) => {
+    Object.defineProperty(dialog, 'showOpenDialog', {
+      configurable: true,
+      value: async () => ({ canceled: false, filePaths: [file] }),
+    })
+  }, path)
+  await btn('打开模型文件').click()
+}
+async function dropModel(path: string) {
+  await page.evaluate(() => {
+    const el = document.createElement('input')
+    el.type = 'file'
+    el.id = 'test-file'
+    el.hidden = true
+    document.body.appendChild(el)
+  })
+  await page.locator('#test-file').setInputFiles(path)
+  await page.locator('.model-file').evaluate((target) => {
+    const el = document.querySelector<HTMLInputElement>('#test-file')!
+    const transfer = new DataTransfer()
+    transfer.items.add(el.files![0])
+    target.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
+    el.remove()
+  })
+}
+test('model file chooser, compatibility, drag and drop, persistence and removal', async ({}, testInfo) => {
+  const imported = testInfo.outputPath('自定义.sba-model.json')
+  await copyFile(resolve('tests/fixtures/rna-lab.sba-model.json'), imported)
+  await nav('序列表征')
+  const title = () => page.locator('.file-data strong')
+  await expect(title()).toHaveText('RNA-FM')
+  await chooseFile(imported)
+  await expect(title()).toHaveText('RNA 工作集')
+  await expect(btn('逐位置向量')).toHaveAttribute('aria-pressed', 'true')
+  await nav('掩码预测')
+  await dropModel(imported)
+  await expect(page.locator('.model-field [role=alert]')).toContainText('不兼容')
+  await expect(title()).toHaveText('ESM-2')
+  await nav('序列表征')
+  await page.locator('.model-field').getByRole('button', { name: '模型库' }).click()
+  await page.locator('.choose-rows button').filter({ hasText: 'RNA-FM.sba-model.json' }).click()
+  await expect(title()).toHaveText('RNA-FM')
+  await dropModel(imported)
+  await expect(title()).toHaveText('RNA 工作集')
+  await app.close()
+  await start()
+  await nav('序列表征')
+  await expect(title()).toHaveText('RNA 工作集')
+  await btn('整体向量').click()
+  await nav('模型库')
+  await btn('打开 RNA 工作集 详情').click()
+  await btn('移除登记').click()
+  await page
+    .getByRole('dialog', { name: '从模型库移除？' })
+    .getByRole('button', { name: '移除登记' })
+    .click()
+  await expect(btn('打开 RNA 工作集 详情')).toHaveCount(0)
+  await nav('序列表征')
+  await expect(title()).toHaveText('RNA-FM')
+  expect(existsSync(imported)).toBe(true)
+})
+test('opaque weight registration requires an explicit second step', async ({}, testInfo) => {
+  const file = testInfo.outputPath('自定义权重.onnx')
+  await writeFile(file, 'unparsed')
+  await nav('序列表征')
+  await dropModel(file)
+  await expect(page.getByRole('dialog')).toContainText('登记权重文件')
+  await btn('取消').click()
+  expect((await page.evaluate(() => window.superBio.models.list())).items).toHaveLength(16)
+  await chooseFile(file)
+  await btn('登记文件').click()
+  await expect(page.locator('.file-data strong')).toHaveText('自定义权重')
+  const lib = await page.evaluate(() => window.superBio.models.list())
+  expect(lib.items[0].origin).toBe('weight')
+  await writeFile(file, 'length changed')
+  await nav('模型库')
+  await btn('打开 自定义权重 详情').click()
+  await expect(page.getByRole('dialog')).toContainText('重新导入')
+})
+test('about page shows the release, team, supervisor and all six project members', async () => {
+  await app.evaluate(({ shell }) => {
+    const visited: string[] = []
+    Object.assign(globalThis, { visited })
+    Object.defineProperty(shell, 'openExternal', {
+      configurable: true,
+      value: async (url: string) => {
+        visited.push(url)
+      },
+    })
+  })
+  await nav('关于')
+  const names = [
+    'intellistream/SuperBioAgent',
+    'intellistream',
+    'ShuhaoZhangTony',
+    'Remygred',
+    'Justin-75',
+    'Zixuan-0769',
+    'XinYanLi-0725',
+    'healer-positive',
+    'KimmoZAG',
+  ]
+  await expect(page.locator('.about-page')).toContainText('张书豪')
+  await expect(page.locator('.about-page')).toContainText(
+    'v' + (await app.evaluate(({ app }) => app.getVersion())),
+  )
+  const targets = names.map((n) => 'https://github.com/' + n)
+  const links = page.locator('.about-page button[title]')
+  expect(await links.evaluateAll((buttons) => buttons.map((b) => b.getAttribute('title')))).toEqual(targets)
+  for (const link of await links.all()) await link.evaluate((b) => (b as HTMLButtonElement).click())
+  await expect
+    .poll(() => app.evaluate(() => (globalThis as unknown as { visited: string[] }).visited))
+    .toEqual(targets)
+  await expect(page.locator('.sidebar')).not.toContainText(/离线演示|推理任务|本机/)
+})
+
+test('assistant settings, streamed replies, code copy, stop, retry, errors and encrypted restart', async () => {
+  const secret = randomUUID()
+  const endpoint = await loopback(secret)
+  try {
+    // Leave the system clipboard untouched while checking both copy actions end-to-end.
+    await app.evaluate(({ clipboard }) => {
+      const copies: string[] = []
+      Object.assign(globalThis, { copies })
+      Object.defineProperty(clipboard, 'writeText', {
+        configurable: true,
+        value: (text: string) => copies.push(text),
+      })
+    })
+    const copied = () => app.evaluate(() => (globalThis as unknown as { copies: string[] }).copies)
+    await btn('AI 助手').click()
+    await btn('配置 AI 服务').click()
+    await page.getByLabel('服务名称', { exact: true }).fill('本机测试服务')
+    await page.getByLabel('模型名称', { exact: true }).fill('local-test')
+    const url = page.locator('.profile-form input[type=url]')
+    await url.fill('http://example.org/v1')
+    await btn('测试连接').click()
+    await expect(page.locator('.profile-feedback')).toContainText('HTTPS')
+    await url.fill(endpoint.baseURL + '/chat/completions/')
+    await expect(page.locator('#service-key')).toHaveAttribute('type', 'password')
+    await page.locator('#service-key').fill(secret)
+    await page.locator('.profile-form input[type=number]').first().fill('0.2')
+    await page.locator('.profile-form input[type=number]').last().fill('2048')
+    await btn('测试连接').click()
+    await expect(page.locator('.profile-feedback')).toContainText('连接成功')
+    expect(endpoint.calls).toEqual([
+      {
+        method: 'POST',
+        url: '/v1/chat/completions',
+        authenticated: true,
+        body: {
+          model: 'local-test',
+          stream: false,
+          messages: [{ role: 'user', content: 'Reply only with OK.' }],
+          temperature: 0.2,
+          max_tokens: 2048,
+        },
+      },
+    ])
+    await btn('保存服务').click()
+    await expect(btn('打开 AI 助手')).toBeVisible()
+    await expect(page.locator('#service-key')).toHaveValue('')
+    const state = await page.evaluate(() => window.superBio.chat.read())
+    if (process.platform === 'win32') expect(state.profiles[0].keyState).toBe('encrypted')
+    expect(JSON.stringify(state).includes(secret)).toBe(false)
+    await btn('打开 AI 助手').click()
+    await nav('序列表征')
+    const chat = page.getByLabel('输入消息', { exact: true })
+    await chat.fill('第一条')
+    await chat.press('Shift+Enter')
+    await chat.pressSequentially('hello')
+    await chat.press('Control+Enter')
+    const last = page.locator('article.message.assistant').last()
+    await expect(last).toHaveAttribute('data-state', 'done')
+    await expect(last.locator('strong')).toHaveText('接收成功')
+    await expect(last.locator('.hljs')).toContainText('const n = 2')
+    await expect(last.locator('img,a,script')).toHaveCount(0)
+    expect((await page.evaluate(() => window.superBio.read())).jobs).toHaveLength(0)
+    expect(endpoint.calls[1]).toEqual({
+      method: 'POST',
+      url: '/v1/chat/completions',
+      authenticated: true,
+      body: {
+        model: 'local-test',
+        stream: true,
+        messages: [{ role: 'user', content: '第一条\nhello' }],
+        temperature: 0.2,
+        max_tokens: 2048,
+      },
+    })
+    await btn('复制代码').click()
+    await expect.poll(copied).toEqual(['const n = 2'])
+    await last.getByRole('button', { name: '复制消息' }).click()
+    await expect.poll(async () => (await copied())[1]).toContain('**接收成功**')
+    endpoint.respond('hold')
+    await chat.fill('第二条')
+    await chat.press('Enter')
+    await expect(last).toHaveAttribute('data-state', 'streaming')
+    await expect(last.locator('strong')).toHaveText('接收成功')
+    await btn('停止生成').click()
+    await expect(last).toHaveAttribute('data-state', 'stopped')
+    expect(endpoint.calls[2].body.messages).toHaveLength(3)
+    endpoint.respond('error')
+    await btn('重新生成').click()
+    await expect(last).toHaveAttribute('data-state', 'error')
+    await expect(last).toContainText('身份验证失败')
+    await expect(last).not.toContainText('do-not-display')
+    endpoint.respond('reply')
+    await btn('重新生成').click()
+    await expect(last).toHaveAttribute('data-state', 'done')
+    await expect(page.locator('article.message')).toHaveCount(4)
+    expect(endpoint.calls[4].body.messages).toEqual(endpoint.calls[2].body.messages)
+    await app.close()
+    for (const f of ['ai-services-v1.json', 'conversations-v1.json']) {
+      const text = await readFile(resolve(profile, f), 'utf8')
+      expect(text.includes(secret)).toBe(false)
+    }
+    await start()
+    await expect(btn('AI 助手')).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Control+j')
+    await expect(btn('AI 助手')).toHaveAttribute('aria-expanded', 'false')
+    await page.keyboard.press('Control+j')
+    await btn('历史会话').click()
+    await page.locator('.thread-open').click()
+    await expect(page.locator('article.message')).toHaveCount(4)
+    const input = page.getByLabel('输入消息', { exact: true })
+    await input.fill('重启后继续')
+    await input.press('Enter')
+    await expect(page.locator('article.message.assistant[data-state=done]')).toHaveCount(3)
+    if (process.platform === 'win32') expect(endpoint.calls.at(-1)?.authenticated).toBe(true)
+    expect(endpoint.calls.at(-1)?.body.messages).toHaveLength(5)
+    expect((await page.evaluate(() => window.superBio.chat.remember(false))).ok).toBe(true)
+    expect(
+      JSON.parse(await readFile(resolve(profile, 'conversations-v1.json'), 'utf8')).threads,
+    ).toHaveLength(0)
+  } finally {
+    await endpoint.close()
+  }
+})
+
+test('assistant switches services without carrying over drafts, handles compact windows and reopens history', async () => {
+  const server = await loopback(randomUUID())
+  try {
+    const base = { baseURL: server.baseURL, temperature: null, maxTokens: null }
+    const saved = await page.evaluate(async (draft) => {
+      const one = await window.superBio.chat.save({ ...draft, name: '服务 A', model: 'first' })
+      const two = await window.superBio.chat.save({ ...draft, name: '服务 B', model: 'second' })
+      return one.ok && two.ok
+    }, base)
+    expect(saved).toBe(true)
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 640))
+    await page.keyboard.press('Control+j')
+    await expect(page.locator('aside.assistant.drawer')).toBeVisible()
+    const bar = page.getByRole('separator', { name: '调整对话宽度' })
+    await bar.press('ArrowLeft')
+    await expect(bar).toHaveAttribute('aria-valuenow', '368')
+    const input = page.getByLabel('输入消息', { exact: true })
+    await input.fill('仅用于 B 的问题')
+    await input.press('Enter')
+    await expect(page.locator('article.message.assistant[data-state=done]')).toHaveCount(1)
+    await input.fill('不要带入其他对话')
+    await btn('选择对话模型').click()
+    await page.locator('.chat-models button').filter({ hasText: '服务 A' }).click()
+    await expect(input).toHaveValue('')
+    await expect(page.locator('article.message')).toHaveCount(0)
+    await input.fill('仅用于 A 的问题')
+    await input.press('Enter')
+    await expect(page.locator('article.message.assistant[data-state=done]')).toHaveCount(1)
+    expect(server.calls.map((c) => c.body.model)).toEqual(['second', 'first'])
+    expect(server.calls[1].body.messages).toEqual([{ role: 'user', content: '仅用于 A 的问题' }])
+    await btn('历史会话').click()
+    await page.locator('.thread-open').filter({ hasText: '仅用于 B' }).click()
+    await expect(btn('选择对话模型')).toContainText('服务 B')
+    await expect(page.locator('.user-text')).toHaveText('仅用于 B 的问题')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('aside.assistant')).toBeHidden()
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1510, 880))
+    await page.keyboard.press('Control+j')
+    await expect(page.locator('aside.assistant:not(.drawer)')).toBeVisible()
+    await expect(bar).toHaveAttribute('aria-valuenow', '368')
+    await btn('新建对话').click()
+    await expect(page.locator('.chat-empty')).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => window.superBio.chat.read()).then((s) => s.threads.length))
+      .toBe(2)
+  } finally {
+    await server.close()
+  }
 })

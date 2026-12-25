@@ -1,0 +1,11 @@
+{
+  "schema": "sba-model/1",
+  "name": "AlphaFold2",
+  "version": "1.0",
+  "profile": "AlphaFold2",
+  "modality": "结构",
+  "tasks": ["fold"],
+  "parameters": {
+    "style": "ribbon"
+  }
+}

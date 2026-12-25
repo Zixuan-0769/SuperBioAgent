@@ -1,0 +1,12 @@
+{
+  "schema": "sba-model/1",
+  "name": "ESMFold",
+  "version": "1.0",
+  "profile": "ESMFold",
+  "modality": "结构",
+  "tasks": ["fold", "benchmark"],
+  "parameters": {
+    "style": "ribbon",
+    "batch": 8
+  }
+}
