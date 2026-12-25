@@ -52,6 +52,11 @@ jobs:
         if: inputs.package_windows
         run: pnpm dist:win
 
+      # Electron installs on first use. Prepare it once before Playwright starts both workers.
+      - name: Prepare Electron for parallel desktop tests
+        if: ${{ !inputs.package_windows }}
+        run: pnpm exec install-electron
+
       - name: Run desktop integration tests
         if: ${{ !inputs.package_windows }}
         run: pnpm test:e2e
