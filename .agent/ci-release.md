@@ -4,18 +4,18 @@
 
 | 入口 | 实际行为 |
 | --- | --- |
-| [普通 CI](../.github/workflows/ci.yml) | 仅在 Windows 检查仓库、测试网站、构建桌面端，使用开发依赖中的 Electron 做桌面测试 |
+| [普通 CI](../.github/workflows/ci.yml) | 分支推送运行 Windows 检查、官网测试和桌面测试。PR、推送至 `main` 和手动运行还会构建 macOS arm64 DMG 并测试其中的应用，不上传安装包 |
 | 在 `main` 手动运行 [桌面发布工作流](../.github/workflows/release.yml) | 打包演练，安装并测试成品，上传 `windows-x64` 和 `macos-arm64` 工件 |
 | 对版本标签运行桌面发布工作流 | Windows 和 macOS 安装包均通过校验后可创建正式 Release，并等待对应的 Pages 运行结束 |
 
 ## Windows 测试排障
 
 - 首次启动偶发解压失败、`ffmpeg.dll` 被占用或窗口无法启动时，检查工作流是否先执行 `pnpm exec install-electron`。两个 [Playwright 进程](../playwright.config.ts)同时首次启动可能争用同一个解压目录。用空白安装环境复核，已有缓存可能掩盖问题。
-- `package_windows` 开启时由[安装测试](../scripts/test-installer.ps1)设置 `SBA_TEST_EXE` 并测试安装后的程序。此脚本只在 GitHub 托管的 Windows 运行器上执行安装与卸载。普通开发测试应让该变量保持未设置。
+- 发布工作流调用 CI 并开启 `package_desktop`，两个平台在同一次运行中并行打包、验收并上传各自的工件。Windows [安装测试](../scripts/test-installer.ps1)设置 `SBA_TEST_EXE` 并测试安装后的程序。此脚本只在 GitHub 托管的 Windows 运行器上执行安装与卸载。普通开发测试应让该变量保持未设置。
 
 ## macOS 打包
 
-- 只有桌面发布工作流通过版本检查后才分配 Apple Silicon 运行器。普通推送、PR 和手动运行普通 CI 均不打包 DMG。
+- [CI](../.github/workflows/ci.yml) 和发布演练共用 Apple Silicon 构建步骤。electron-builder 在 PR 中默认跳过签名。仅在只读的打包步骤启用 `CSC_FOR_PULL_REQUEST`，使用[打包配置](../electron-builder.yml)中的 `identity: '-'` 临时签名。不要向 PR 传递签名凭据或改用 `pull_request_target`。
 - `pnpm dist:mac` 构建磁盘映像。[安装测试](../scripts/test-mac.sh)从映像复制应用，校验架构、版本与签名，再运行桌面测试。运行器长时间排队时先查看 Actions 的容量提示。
 
 ## 发布检查
