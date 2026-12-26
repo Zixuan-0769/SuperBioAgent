@@ -137,8 +137,18 @@ export function App() {
         event.preventDefault()
         search(true)
       }
-      if (event.altKey && event.key === 'ArrowLeft') traverse(-1)
-      if (event.altKey && event.key === 'ArrowRight') traverse(1)
+      if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        // Option + arrow moves or selects words in macOS editors.
+        const target = event.target
+        if (
+          target instanceof HTMLElement &&
+          (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))
+        )
+          return
+        event.preventDefault()
+        traverse(event.key === 'ArrowLeft' ? -1 : 1)
+        return
+      }
       if (commandKey(event) && event.key === '\\' && workspace)
         void service.configure({ collapsed: !workspace.settings.collapsed })
     }

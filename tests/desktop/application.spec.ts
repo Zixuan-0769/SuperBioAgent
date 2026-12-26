@@ -423,6 +423,21 @@ test('about page shows the release, team, supervisor and all six project members
   await expect(page.locator('.sidebar')).not.toContainText(/离线演示|推理任务|本机/)
 })
 
+test('word navigation in service fields preserves unsaved edits', async () => {
+  await btn('AI 助手').click()
+  await btn('配置 AI 服务').click()
+  const name = page.getByLabel('服务名称', { exact: true })
+  await name.fill('Local Service A')
+  for (const shortcut of ['Alt+ArrowLeft', 'Alt+Shift+ArrowLeft', 'Alt+ArrowRight']) {
+    await name.press(shortcut)
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('Local Service A')
+  }
+  await name.blur()
+  await page.keyboard.press('Alt+ArrowLeft')
+  await expect(page.locator('.home')).toBeVisible()
+})
+
 test('assistant settings, streamed replies, code copy, stop, retry, errors and encrypted restart', async () => {
   const secret = randomUUID()
   const endpoint = await loopback(secret)
