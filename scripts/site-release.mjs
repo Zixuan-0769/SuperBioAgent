@@ -7,6 +7,7 @@ import { patchNumber } from './release.mjs'
 const api = 'https://api.github.com/repos/intellistream/SuperBioAgent/releases/latest'
 const homepage = 'https://lab.sage.org.ai/SuperBioAgent/'
 const dmg = 'SuperBioAgent-mac-arm64.dmg'
+const windowsOnlyTags = new Set(['v0.1.0', 'v0.1.1'])
 const sums = 'SHA256SUMS.txt'
 const guide = 'SuperBioAgent-Quickstart.zh-CN.md'
 const example = 'rna-lab.sba-model.json'
@@ -44,7 +45,9 @@ export function releaseAssets(release, expectedTag) {
   }
   const installer = 'SuperBioAgent-' + tag.slice(1) + '-win-x64-setup.exe'
   const names = [installer, guide, example]
-  if (release.assets.some((asset) => asset.name === dmg)) names.push(dmg)
+  const hasMac = release.assets.some((asset) => asset.name === dmg)
+  requireValue(hasMac || windowsOnlyTags.has(tag), 'Missing macOS DMG for ' + tag)
+  if (hasMac) names.push(dmg)
   const assets = [...names, sums].map((name) => {
     const matches = release.assets.filter((file) => file.name === name)
     requireValue(matches.length === 1, 'Expected exactly one ' + name)
@@ -159,7 +162,7 @@ export function renderRelease(template, manifest) {
       'Invalid macOS release data',
     )
   } else {
-    // Older releases only had a Windows build. Keep their working download intact.
+    requireValue(windowsOnlyTags.has(tag), 'Missing macOS DMG for ' + tag)
     template = template.replace(/<!-- mac -->[\s\S]*?<!-- \/mac -->/g, '')
   }
   const { text, links } = site.fields(manifest)

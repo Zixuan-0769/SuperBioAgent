@@ -38,7 +38,7 @@ Windows 用户数据位于 `%APPDATA%\SuperBioAgent`，macOS 位于 `~/Library/A
 
 ## 官网预览
 
-官网按平台展示安装包大小、校验值和安装步骤，正式构建只读取同一正式版本的附件。旧版没有 DMG 时保留 Windows 入口。DMG 与校验清单不一致时停止部署。
+官网按平台展示安装包大小、校验值和安装步骤，正式构建只读取同一正式版本的附件。仅 v0.1.0 和 v0.1.1 可省略 macOS 安装包。从 v0.1.2 起，缺少任一平台的安装包或对应校验值时停止部署，保留已上线的官网。
 
 在本地打开 [index.html](index.html) 可以查看离线页面。以下命令在仓库根目录运行，只生成或检查本地文件。
 
@@ -51,7 +51,7 @@ Windows 用户数据位于 `%APPDATA%\SuperBioAgent`，macOS 位于 `~/Library/A
 
 ## 发布与重试
 
-1. **核对版本**　更新 `package.json` 和[使用指南](SuperBioAgent-Quickstart.zh-CN.md)，核对应用「关于」页的版本号和安装包文件名。README 的 macOS 直链在首个包含 DMG 的版本成为最新正式版后生效。普通分支推送和 PR 只运行 Windows 测试。合入主线后查看 [CI 结果](https://github.com/intellistream/SuperBioAgent/actions/workflows/ci.yml)。
+1. **核对版本**　更新 `package.json` 和[使用指南](SuperBioAgent-Quickstart.zh-CN.md)，核对应用「关于」页的版本号和安装包文件名。README 统一链接到官网，官网按正式版的可用附件显示下载入口。普通分支推送和 PR 只运行 Windows 测试。合入主线后查看 [CI 结果](https://github.com/intellistream/SuperBioAgent/actions/workflows/ci.yml)。
 2. **演练打包**　在 [桌面发布工作流](https://github.com/intellistream/SuperBioAgent/actions/workflows/release.yml)选择 `main` 手动运行。下载 `windows-x64` 和 `macos-arm64` 工件验证安装和升级。此操作不会创建标签或发布正式版。
 3. **正式发布**　获准后，从已验证的主线提交创建并单独推送下一修订版标签。工作流在 [Releases](https://github.com/intellistream/SuperBioAgent/releases) 发布附件，回下载校验通过后自动启动官网部署。
 4. **验收官网**　分别查看 Windows、macOS 和 [Pages](https://github.com/intellistream/SuperBioAgent/actions/workflows/pages.yml) 的运行摘要。核对[线上页面](https://lab.sage.org.ai/SuperBioAgent/)与正式版的版本号、下载地址、安装包大小和 SHA-256 是否一致。

@@ -17,9 +17,11 @@ const setup = 'SuperBioAgent-0.1.2-win-x64-setup.exe'
 const sums = 'SHA256SUMS.txt'
 const digest = (body) => createHash('sha256').update(body).digest('hex')
 
-function fixture(withMac = false) {
+function fixture(withMac = true, version = tag) {
+  const urlPrefix = prefix.replace(tag, version)
+  const filename = setup.replace(tag.slice(1), version.slice(1))
   const files = new Map([
-    [setup, Buffer.alloc(1310720, 73)],
+    [filename, Buffer.alloc(1310720, 73)],
     ['SuperBioAgent-Quickstart.zh-CN.md', Buffer.from('测试指南')],
     ['rna-lab.sba-model.json', Buffer.from('{}')],
   ])
@@ -27,7 +29,7 @@ function fixture(withMac = false) {
   const list = [...files].map(([name, data]) => digest(data) + '  ' + name).join('\r\n') + '\r\n'
   files.set(sums, Buffer.from(list))
   const release = {
-    tag_name: tag,
+    tag_name: version,
     published_at: '2026-12-25T00:00:00Z',
     draft: false,
     prerelease: false,
@@ -37,7 +39,7 @@ function fixture(withMac = false) {
       size: data.length,
       state: 'uploaded',
       digest: 'sha256:' + digest(data),
-      browser_download_url: prefix + name,
+      browser_download_url: urlPrefix + name,
     })),
   }
   function changeList(next) {
@@ -46,9 +48,9 @@ function fixture(withMac = false) {
     Object.assign(release.assets.at(-1), { size: data.length, digest: 'sha256:' + digest(data) })
   }
   const request = async (url, options) => {
-    expect(url.startsWith(prefix)).toBe(true)
+    expect(url.startsWith(urlPrefix)).toBe(true)
     expect(options.headers).toBeUndefined()
-    const contents = files.get(url.slice(prefix.length))
+    const contents = files.get(url.slice(urlPrefix.length))
     return contents ? new Response(contents) : new Response(null, { status: 404 })
   }
   return { release, files, request, list, changeList }
@@ -70,9 +72,32 @@ describe('Website release source', () => {
       installer: prefix + setup,
       bytes: files.get(setup).length,
       sha256: digest(files.get(setup)),
-      assetIds: [1, 2, 3, 4],
+      mac: {
+        installer: prefix + 'SuperBioAgent-mac-arm64.dmg',
+        bytes: files.get('SuperBioAgent-mac-arm64.dmg').length,
+        sha256: digest(files.get('SuperBioAgent-mac-arm64.dmg')),
+      },
+      assetIds: [1, 2, 3, 4, 5],
     })
   })
+
+  it('preserves the Windows-only historical release without a Mac button', async () => {
+    const { release, request } = fixture(false, 'v0.1.1')
+    const manifest = await verifyRelease(release, 'v0.1.1', request)
+    const html = renderRelease(template, manifest)
+    expect(html).toContain(manifest.installer)
+    expect(html).not.toContain('data-mac-download')
+    expect(html).not.toContain('id="mac-dialog"')
+    assertPublished(html, manifest)
+  })
+
+  it.each(['v0.1.2', 'v0.1.10'])(
+    'blocks %s when both the DMG and its checksum are missing',
+    async (version) => {
+      const { release, request } = fixture(false, version)
+      await expect(verifyRelease(release, version, request)).rejects.toThrow('DMG')
+    },
+  )
 
   it('binds both Mac buttons, dialog and checksum to one verified DMG', async () => {
     const { release, request, files, list, changeList } = fixture(true)
@@ -85,6 +110,7 @@ describe('Website release source', () => {
     })
     const html = renderRelease(template, manifest)
     expect(html.split(prefix + name)).toHaveLength(4)
+    expect(() => renderRelease(template, { ...manifest, mac: undefined })).toThrow('DMG')
     assertPublished(html, manifest)
     expect(() => assertPublished(html.replace(manifest.mac.sha256, 'a'.repeat(64)), manifest)).toThrow()
     const mac = release.assets.find((asset) => asset.name === name)

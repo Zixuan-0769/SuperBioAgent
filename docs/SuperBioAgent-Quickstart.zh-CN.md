@@ -1,18 +1,20 @@
 # SuperBioAgent v0.1.1 使用指南
 
-支持 Windows x64 和搭载 Apple Silicon 的 Mac。安装后可以直接打开九项分析工具，内置模型配置、示例、字体和图表可断网使用。右侧 AI 助手为可选功能，使用你指定的服务。
+安装后可以直接打开九项分析工具，内置模型配置、示例、字体和图表可断网使用。右侧 AI 助手为可选功能，使用你指定的服务。
 
 ## 安装与升级
 
-### macOS arm64
+请在 [v0.1.1 发布页](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1) 查看可用安装包。若只有 `.exe` 安装包，该版本仅提供 Windows 版。
 
-1. 在同一个发布页下载 `SuperBioAgent-mac-arm64.dmg` 和 `SHA256SUMS.txt`。在下载目录打开终端，执行 `shasum -a 256 SuperBioAgent-mac-arm64.dmg`，与清单中的同名记录核对。摘要不一致时请勿安装。
+### macOS arm64（仅限提供 DMG 的版本）
+
+1. 在同一版本的发布页下载 `SuperBioAgent-mac-arm64.dmg` 和 `SHA256SUMS.txt`。在下载目录打开终端，执行 `shasum -a 256 SuperBioAgent-mac-arm64.dmg`，与清单中的同名记录核对。摘要不一致时请勿安装。
 2. 退出旧版，打开 DMG，将 SuperBioAgent 拖到「应用程序」文件夹，推出磁盘映像后从「应用程序」启动。
 3. 当前构建使用本地临时签名，未经 Apple 公证。macOS 可能阻止首次打开。请先核实来源和摘要，并遵循设备的安全策略。
 
 ### Windows x64
 
-1. 从 [v0.1.1 发布页](https://github.com/intellistream/SuperBioAgent/releases/tag/v0.1.1) 获取 `SuperBioAgent-0.1.1-win-x64-setup.exe` 和 `SHA256SUMS.txt`。私有仓库需要使用有权限的 GitHub 账号。
+1. 从发布页下载 `SuperBioAgent-0.1.1-win-x64-setup.exe` 和 `SHA256SUMS.txt`。私有仓库需要使用有权限的 GitHub 账号。
 2. 在下载目录打开 PowerShell，运行下面两条命令。对比安装包的 64 位 SHA-256 摘要，忽略字母大小写。若不一致，请重新下载。
 3. 等正在运行的任务完成并退出旧版。双击安装程序，选择当前用户可写的目录。升级时沿用原安装目录。v0.1.0 的偏好和任务记录可以继续使用。
 4. 从开始菜单或桌面打开 SuperBioAgent。当前安装包未签名，Windows 可能显示“未知发布者”。请核对文件来源与摘要，遇到设备策略限制请联系管理员。
